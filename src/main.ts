@@ -1,4 +1,11 @@
 import "./style.css";
+import {
+  composeScore,
+  keypadNote,
+  scoreToNoteText,
+  type ComposerFormat,
+} from "./score-composer";
+import { composerMarkup } from "./composer-ui";
 import { APP_VERSION, helpContent, historyDialogMarkup } from "./support";
 import {
   addPracticeRecord,
@@ -173,6 +180,10 @@ let lastScoreTime = 0,
   monitorStarted = 0,
   micGeneration = 0;
 let loopTimer = 0;
+let selectingRange = false;
+let rangeAnchor: number | null = null;
+let composerPreviewing = false;
+let composerGeneration = 0;
 let practiceNotes: ScoreNote[] = [],
   practiceOnsets: number[] = [],
   practiceBeatMs = 750;
@@ -273,7 +284,7 @@ app.innerHTML = `
 </main>
 <div id="toast" class="toast" role="status" hidden></div>
 <dialog id="import-dialog" aria-labelledby="import-dialog-title"><div class="dialog-head"><div><span class="eyebrow">YOUR MUSIC, YOUR PACE</span><h2 id="import-dialog-title">把想唱的歌，带进练习室</h2></div><button class="icon-button" data-close aria-label="关闭">${i("x")}</button></div><p>MusicXML / MIDI 可直接导入。图片与 PDF 的识别结果需要校对。</p><label class="field">曲谱类型<select id="import-kind"><option value="digital">MusicXML / MIDI / JSON</option><option value="jianpu">图片 / PDF 简谱（本地文字识别）</option><option value="staff">图片 / PDF 五线谱（Audiveris 服务）</option></select></label><label class="field" id="omr-field" hidden>五线谱识别服务地址<input id="omr-endpoint" type="url" placeholder="http://127.0.0.1:8765/api/recognize"><small>需自行运行附带的本地服务；曲谱只发送到此地址。</small></label><label class="upload-zone" for="score-file">${i("upload")}<strong>点击选择你的曲谱</strong><span>MusicXML、MXL、MIDI、JSON、PNG、JPG、PDF · 最大 20 MB</span><input id="score-file" type="file" accept=".xml,.musicxml,.mxl,.mid,.midi,.json,.png,.jpg,.jpeg,.webp,.pdf" hidden></label><p id="import-progress" class="import-progress" role="status"></p><div id="ocr-review" hidden><div class="notice">简谱识别无法可靠保留上下标、八度和时值。请对照原谱修正，再保存。</div><label class="field">识别文字<textarea id="ocr-text" rows="5"></textarea></label><button class="button primary" data-action="save-ocr">校对完成，导入曲谱</button></div><div class="dialog-foot">只有你主动选择五线谱服务时，曲谱才会离开此设备。首次简谱识别需联网下载识别模型。</div></dialog>
-<dialog id="editor-dialog" aria-labelledby="editor-dialog-title"><div class="dialog-head"><h2 id="editor-dialog-title">写一段自己的旋律</h2><button class="icon-button" data-close aria-label="关闭">${i("x")}</button></div><label class="field">曲谱名称<input id="editor-title" value="我的旋律" maxlength="100"></label><label class="field">简谱<textarea id="editor-text" rows="5" spellcheck="false">1 1 5 5 | 6 6 5- | 4 4 3 3 | 2 2 1-</textarea></label><p class="notation-help">以 C 大调为基准：1–7 为音符，0 为休止；<code>1'</code> 高八度，<code>1,</code> 低八度；<code>1-</code> 两拍，<code>1_</code> 半拍，<code>1__</code> 四分之一拍；可用 #、b 升降音。请用空格分隔音符。</p><button class="button primary" data-action="save-editor">${i("check")}保存到我的曲谱</button></dialog>
+<dialog id="editor-dialog" class="composer-dialog" aria-labelledby="editor-dialog-title">${composerMarkup}</dialog>
 <dialog id="settings-dialog" aria-labelledby="settings-dialog-title">
   <div class="dialog-head"><div><span class="eyebrow">TUNE YOUR LISTENING</span><h2 id="settings-dialog-title">让练习更适合你</h2></div><button class="icon-button" data-close aria-label="关闭">${i("x")}</button></div>
   <section class="settings-preview" aria-labelledby="mic-preview-title">
@@ -290,12 +301,16 @@ app.innerHTML = `
   <div class="settings-body">
   <p class="settings-intro">收音参数立即预览，保存后用于练习；关闭将放弃未保存的改动。</p>
   <fieldset class="settings-section"><legend>麦克风收音</legend>
+    <p class="setting-help">轻声进不来：先试「轻声练习」或降低门限；声音已进来但显示慢：调整下方「响应速度」。两者作用不同。</p>
     <div class="mic-presets" aria-label="收音场景预设"><button class="button secondary" data-action="mic-preset" data-preset="soft">轻声练习</button><button class="button secondary" data-action="mic-preset" data-preset="balanced">日常环境</button><button class="button secondary" data-action="mic-preset" data-preset="noisy">环境较吵</button></div>
     <p class="setting-note">预设会立即预览输入增益、音量门限和可信度的效果，保存后用于正式练习。</p>
     <label class="field" for="mic-gain">收音灵敏度 · 输入增益 <output id="mic-gain-value" for="mic-gain">1.0×</output><input id="mic-gain" type="range" min="0.5" max="4" step="0.1" value="1" aria-describedby="mic-gain-help"></label><p class="setting-help" id="mic-gain-help">调高后更容易拾取轻声，也会放大背景声。这是本机分析增益，不改变系统麦克风音量，也不会从扬声器播放人声。</p>
     <label class="field" for="mic-gate">音量门限 <output id="mic-gate-value" for="mic-gate">0.008</output><input id="mic-gate" type="range" min="0.001" max="0.05" step="0.001" value="0.008" aria-describedby="mic-gate-help"></label><p class="setting-help" id="mic-gate-help">越低越容易拾取轻声和尾音，也更容易收进环境声；越高越能忽略轻微噪声，但轻声曲线可能中断。数值是数字信号电平，不是实际声压。</p>
   </fieldset>
   <fieldset class="settings-section"><legend>识别频率与音域</legend>
+    <div class="mic-presets response-presets" aria-label="收音响应速度"><button class="button secondary" data-action="response-preset" data-preset="fast">快速响应</button><button class="button secondary" data-action="response-preset" data-preset="balanced">均衡响应</button><button class="button secondary" data-action="response-preset" data-preset="low">稳健低音</button></div>
+    <p class="setting-help">快速响应：短窗口、60 次/秒、80 ms 八度确认，适合快节奏但低音可能更不稳定；均衡：4096、30 次/秒、180 ms；稳健低音：8192、30 次/秒、180 ms，响应较慢。不会改变增益、门限或识别音域，保存后生效。</p>
+    <label class="field">八度跳变确认<select id="mic-octave-confirm" aria-describedby="mic-octave-help"><option value="0">关闭 · 立即显示</option><option value="80">80 ms · 较快</option><option value="180" selected>180 ms · 稳健</option></select></label><p class="setting-help" id="mic-octave-help">只对突然跳高或跳低八度的估计增加等待，避免泛音误判。关闭会更及时，也更容易出现 C3 跳到 C4；正常非八度换音不额外等待。蓝牙、设备缓冲和浏览器也可能产生延迟，跟唱延迟校正不会让收音变快。</p>
     <p class="setting-help" id="mic-preview-help">音量条为增益后的数字电平（dBFS），竖线为音量门限。预览只在本机分析，人声不会通过扬声器回放。仅在面板内开启的收音会随面板关闭而停止。</p>
     <label class="field" for="mic-range-preset">音域预设<select id="mic-range-preset"><option value="wide">宽音域 · 50–2200 Hz</option><option value="low">偏低音域 · 65–1000 Hz</option><option value="high">偏高音域 · 130–2000 Hz</option><option value="custom">自定义范围</option></select></label>
     <div class="settings-pair"><label class="field" for="mic-min-frequency">最低音高（Hz）<input id="mic-min-frequency" type="number" min="40" max="500" step="1" value="50" aria-describedby="mic-range-help"><small>可设为 40–500 Hz</small></label><label class="field" for="mic-max-frequency">最高音高（Hz）<input id="mic-max-frequency" type="number" min="200" max="3000" step="1" value="2200" aria-describedby="mic-range-help"><small>可设为 200–3000 Hz</small></label></div>
@@ -315,6 +330,12 @@ app.innerHTML = `
 <dialog id="help-dialog" aria-labelledby="help-dialog-title"><div class="dialog-head"><h2 id="help-dialog-title">从第一个音开始</h2><button class="icon-button" data-close aria-label="关闭">${i("x")}</button></div><div class="help-content"><h3>实时音准仪</h3><p>开启麦克风并允许浏览器录音。音名和曲线显示当前音高，音分表示距离最近标准音的偏差。绿色表示误差在 ±25 音分以内；音量太低、噪声或多人合唱会降低准确度。</p><h3>标准音模唱</h3><p>点击琴键或播放目标音，再用自然的声音模唱。「标准音模唱」模式会把偏差对准你选的目标音。钢琴与手风琴采用本地合成音色。</p><h3>曲谱练习</h3><p>选一首曲谱、调整速度与片段。先听示范，再开始练习。4 拍预备后跟着音符唱，默认不播放旋律，避免扬声器串音。音准命中率按有效发声采样计算，覆盖率表示目标发声时长中检测到有效声音的比例；节奏参考首次发声及换音时间，连续同音无法可靠区分。</p><h3>图片和 PDF</h3><p>简谱使用文字 OCR，必须校对八度和时值。五线谱需要附带的 Audiveris 服务，识别后也需要核对；复杂多声部只取选定主旋律，不支持完整乐队总谱。更准确的方式是从制谱软件导出 MusicXML。</p><h3>数据与隐私</h3><p>麦克风声音不上传、不录制。自定义曲谱和今日练习时长保存在当前浏览器中；没有账号与跨设备同步。电脑、平板、手机均可通过同一 HTTPS 网址访问。</p></div></dialog>`;
 
 app.insertAdjacentHTML("beforeend", historyDialogMarkup);
+$("import-dialog")
+  .querySelector(".dialog-head")!
+  .insertAdjacentHTML(
+    "afterend",
+    '<button class="button secondary import-manual" data-action="editor">粘贴简谱 / 手动编谱</button>',
+  );
 document.querySelector("#help-dialog .help-content")!.innerHTML = helpContent;
 document
   .querySelector(".topbar [data-action='settings']")!
@@ -353,6 +374,24 @@ $("song-practice-dock")
   .querySelector(".song-transport")!
   .append($("listen-button"), $("practice-button"));
 $("song-practice-dock").append($("song-feedback"));
+const fragmentControls = document.createElement("div");
+fragmentControls.className = "fragment-dock";
+fragmentControls.innerHTML =
+  '<button id="choose-fragment" class="text-button" data-action="choose-fragment">选片段</button><span id="fragment-summary"></span>';
+fragmentControls.append($("loop-button"));
+$("song-feedback").before(fragmentControls);
+$("loop-button").className = "button secondary loop-toggle";
+$("score-notes").before(
+  Object.assign(document.createElement("div"), {
+    className: "fragment-toolbar",
+    innerHTML:
+      '<button class="button secondary" data-action="select-range" id="select-range" aria-pressed="false">点选起止音符</button><button class="text-button" data-action="range-all">恢复整首</button><button class="text-button" data-action="editor">粘贴 / 编谱</button><p id="range-help" role="status">点击音符可试听；先点「点选起止音符」可选择练习片段。</p>',
+  }),
+);
+$("score-notes").insertAdjacentHTML(
+  "afterend",
+  '<button class="text-button return-practice" data-action="return-practice">回到曲线 · 练习所选片段 ↑</button>',
+);
 const chartDialog = document.createElement("dialog");
 chartDialog.id = "chart-focus-dialog";
 chartDialog.className = "chart-focus-dialog";
@@ -404,6 +443,7 @@ const microphoneFields: Record<keyof MicrophoneSettings, string> = {
   clarityThreshold: "mic-clarity",
   updateRateHz: "mic-refresh",
   fftSize: "mic-window",
+  octaveConfirmationMs: "mic-octave-confirm",
 };
 const frequencyPresets: Record<string, [number, number]> = {
   wide: [50, 2200],
@@ -411,6 +451,27 @@ const frequencyPresets: Record<string, [number, number]> = {
   high: [130, 2000],
 };
 function updateMicrophoneDescriptions() {
+  document
+    .querySelectorAll<HTMLElement>('[data-action="response-preset"]')
+    .forEach((button) => {
+      const presets: Record<string, number[]> = {
+        fast: [60, 2048, 80],
+        balanced: [30, 4096, 180],
+        low: [30, 8192, 180],
+      };
+      const values = presets[button.dataset.preset!];
+      const selected = values.every(
+        (value, index) =>
+          value ===
+          Number(
+            $<HTMLSelectElement>(
+              ["mic-refresh", "mic-window", "mic-octave-confirm"][index],
+            ).value,
+          ),
+      );
+      button.classList.toggle("selected", selected);
+      button.setAttribute("aria-pressed", String(selected));
+    });
   setText(
     "mic-gain-value",
     `${Number($<HTMLInputElement>("mic-gain").value).toFixed(1)}×`,
@@ -726,7 +787,11 @@ function advanceCalibration(now: number) {
 }
 
 function renderMicrophonePreview(now: number, force = false) {
-  if (!settingsDialog.open || (!force && now - lastPreviewPaint < 50)) return;
+  if (
+    !settingsDialog.open ||
+    (!force && now - lastPreviewPaint < 1000 / previewSettings.updateRateHz)
+  )
+    return;
   lastPreviewPaint = now;
   updateCalibrationUI(now);
   const fresh = mic && previewFrame !== null && now - previewReceivedAt <= 350;
@@ -1051,7 +1116,12 @@ function renderKeyboard() {
 }
 function setView(next: View) {
   if (view !== next && chartExpanded) setChartExpanded(false);
-  if (view !== next) stopSong();
+  if (view !== next) {
+    stopSong();
+    selectingRange = false;
+    rangeAnchor = null;
+    updateFragmentUI();
+  }
   view = next;
   document.body.dataset.mode = view;
   document.querySelectorAll<HTMLElement>("[data-view]").forEach((b) => {
@@ -1279,6 +1349,8 @@ function renderScores() {
   renderScore();
 }
 function renderScore() {
+  selectingRange = false;
+  rangeAnchor = null;
   $("score-title").textContent = score.title;
   $("score-meta").textContent =
     `${score.timeSignature} · ${score.notes.length} 个音符`;
@@ -1307,6 +1379,111 @@ function renderNoteTokens() {
         `<button data-score-note="${index}" class="score-note ${n.midi === null ? "rest" : ""}" aria-label="第 ${index + 1} 个音：${n.midi === null ? "休止" : noteLabel(n.midi + transpose)}，${n.beats} 拍"><small>${index + 1}</small><strong>${n.midi === null ? "休" : noteLabel(n.midi + transpose)}</strong><span>${n.beats} 拍</span></button>`,
     )
     .join("");
+  updateFragmentUI();
+}
+function updateFragmentUI() {
+  const start = Number($<HTMLInputElement>("range-start").value);
+  const end = Number($<HTMLInputElement>("range-end").value);
+  const valid =
+    Number.isInteger(start) &&
+    Number.isInteger(end) &&
+    start >= 1 &&
+    end >= start &&
+    end <= score.notes.length;
+  const whole = valid && start === 1 && end === score.notes.length;
+  const seconds = valid
+    ? (score.notes.slice(start - 1, end).reduce((sum, n) => sum + n.beats, 0) *
+        60) /
+      Number($<HTMLInputElement>("bpm").value)
+    : 0;
+  $("fragment-summary").textContent = valid
+    ? `${whole ? "整首" : `第 ${start}–${end} 音`} · ${end - start + 1} 音 · ${Math.round(seconds)} 秒`
+    : "请填写有效的起止音符";
+  $("loop-button").textContent = loop ? "循环：开" : "循环：关";
+  $("loop-button").classList.toggle("selected", loop);
+  $("loop-button").setAttribute("aria-pressed", String(loop));
+  $("select-range").textContent = selectingRange ? "取消点选" : "点选起止音符";
+  $("select-range").setAttribute("aria-pressed", String(selectingRange));
+  $("range-help").textContent = selectingRange
+    ? rangeAnchor === null
+      ? "先点第一个音符，再点最后一个音符；也可以反向选择。"
+      : `已选第 ${rangeAnchor} 音，请点片段另一端（再点同一个音可单音循环）。`
+    : `${valid && !whole ? `已选第 ${start}–${end} 音。` : ""}点击音符可试听；点选起止音符后，开启循环即可重复练习。`;
+  document.querySelectorAll<HTMLElement>("[data-score-note]").forEach((el) => {
+    const index = Number(el.dataset.scoreNote) + 1;
+    el.classList.toggle(
+      "in-fragment",
+      valid && !whole && index >= start && index <= end,
+    );
+    el.classList.toggle(
+      "range-anchor",
+      selectingRange && index === rangeAnchor,
+    );
+    if (selectingRange)
+      el.setAttribute("aria-pressed", String(index === rangeAnchor));
+    else el.removeAttribute("aria-pressed");
+  });
+}
+function selectRangeNote(index: number) {
+  if (rangeAnchor === null) rangeAnchor = index;
+  else {
+    $<HTMLInputElement>("range-start").value = String(
+      Math.min(rangeAnchor, index),
+    );
+    $<HTMLInputElement>("range-end").value = String(
+      Math.max(rangeAnchor, index),
+    );
+    selectingRange = false;
+    rangeAnchor = null;
+  }
+  updateFragmentUI();
+}
+function stopComposerPreview() {
+  composerGeneration++;
+  if (composerPreviewing) engine.stopPlayback();
+  composerPreviewing = false;
+  $("preview-editor").textContent = "试听草稿";
+}
+function readComposer(): PracticeScore {
+  return composeScore(
+    $<HTMLTextAreaElement>("editor-text").value,
+    $<HTMLSelectElement>("editor-format").value as ComposerFormat,
+    $<HTMLInputElement>("editor-title").value.trim() || "我的旋律",
+    Number($<HTMLInputElement>("editor-bpm").value),
+    $<HTMLSelectElement>("editor-key").value,
+    $<HTMLInputElement>("editor-meter").value.trim(),
+  );
+}
+function updateComposer(): PracticeScore | null {
+  const numbered = $<HTMLSelectElement>("editor-format").value === "jianpu";
+  $("editor-keypad").hidden = !numbered;
+  $("editor-key-field").hidden = !numbered;
+  $("editor-help").textContent = numbered
+    ? "粘贴简谱或用下方按钮输入。1' 高八度，1, 低八度，1_ 半拍，1- 两拍，0 休止。文本中的调号、BPM 与拍号优先。"
+    : "用空格分隔，例如 C4:1 D4:0.5 F#4:2 R:1；冒号后为拍数，R 为休止，省略拍数表示 1 拍。四分音符为一拍。";
+  try {
+    const draft = readComposer();
+    $("editor-error").hidden = true;
+    const beats = draft.notes.reduce((sum, n) => sum + n.beats, 0);
+    $("editor-summary").textContent =
+      `${draft.notes.length} 个音符 · ${draft.timeSignature} · ${draft.bpm} BPM · 约 ${Math.round((beats * 60) / draft.bpm)} 秒`;
+    $("editor-preview-notes").textContent =
+      draft.notes
+        .slice(0, 48)
+        .map(
+          (n) => `${n.midi === null ? "休" : noteLabel(n.midi)}(${n.beats}拍)`,
+        )
+        .join(" · ") +
+      (draft.notes.length > 48 ? " …（显示前 48 音，试听前 64 音）" : "");
+    return draft;
+  } catch (error) {
+    $("editor-error").textContent =
+      error instanceof Error ? error.message : "请检查曲谱格式。";
+    $("editor-error").hidden = false;
+    $("editor-summary").textContent = "修改后会自动更新预览";
+    $("editor-preview-notes").textContent = "";
+    return null;
+  }
 }
 function storeScore(next: PracticeScore) {
   stopSong();
@@ -1372,6 +1549,7 @@ function collectEditPage(): boolean {
   return true;
 }
 function stopSong() {
+  stopComposerPreview();
   sessionToken++;
   clearTimeout(loopTimer);
   loopTimer = 0;
@@ -1386,6 +1564,9 @@ function stopSong() {
   updateSongButtons();
 }
 function updateSongButtons() {
+  document
+    .querySelectorAll<HTMLButtonElement>('[data-action="range-all"]')
+    .forEach((button) => (button.disabled = playing));
   $("chart-empty").hidden = mic || playing;
   $("practice-button").innerHTML =
     playing && practicing ? i("square") + "停止练习" : i("play") + "开始练习";
@@ -1401,6 +1582,8 @@ function updateSongButtons() {
     "transpose",
     "metronome",
     "guide",
+    "select-range",
+    "choose-fragment",
   ].forEach((id) => ($<HTMLInputElement>(id).disabled = playing));
   $("reference-button").setAttribute("aria-disabled", String(playing));
   refreshIcons();
@@ -1412,6 +1595,9 @@ async function startSong(practice: boolean) {
   }
   clearTimeout(loopTimer);
   loopTimer = 0;
+  selectingRange = false;
+  rangeAnchor = null;
+  updateFragmentUI();
   const rangeStart = Number($<HTMLInputElement>("range-start").value);
   const rangeEnd = Number($<HTMLInputElement>("range-end").value);
   if (
@@ -1632,6 +1818,10 @@ document.addEventListener("click", async (event) => {
     return;
   }
   if (el.dataset.scoreNote) {
+    if (selectingRange && !playing) {
+      selectRangeNote(Number(el.dataset.scoreNote) + 1);
+      return;
+    }
     const n = score.notes[Number(el.dataset.scoreNote)];
     if (n.midi !== null) void playKey(n.midi + transpose);
     return;
@@ -1666,7 +1856,98 @@ document.addEventListener("click", async (event) => {
       $<HTMLDialogElement>("import-dialog").showModal();
       break;
     case "editor":
+      stopSong();
+      $<HTMLDialogElement>("import-dialog").close();
+      updateComposer();
       $<HTMLDialogElement>("editor-dialog").showModal();
+      break;
+    case "editor-file":
+      $<HTMLInputElement>("editor-file").click();
+      break;
+    case "editor-current":
+      stopComposerPreview();
+      $<HTMLInputElement>("editor-title").value = `${score.title} · 副本`;
+      $<HTMLSelectElement>("editor-format").value = "notes";
+      $<HTMLInputElement>("editor-bpm").value =
+        $<HTMLInputElement>("bpm").value;
+      $<HTMLInputElement>("editor-meter").value = score.timeSignature;
+      $<HTMLTextAreaElement>("editor-text").value = scoreToNoteText(score);
+      updateComposer();
+      break;
+    case "editor-note": {
+      stopComposerPreview();
+      const input = $<HTMLTextAreaElement>("editor-text");
+      const token = keypadNote(
+        el.dataset.degree!,
+        Number($<HTMLSelectElement>("editor-octave").value),
+        $<HTMLSelectElement>("editor-duration").value,
+      );
+      const before = input.value.slice(0, input.selectionStart);
+      const after = input.value.slice(input.selectionEnd);
+      const insertion = `${before && !/\s$/.test(before) ? " " : ""}${token}${after && !/^\s/.test(after) ? " " : ""}`;
+      input.setRangeText(
+        insertion,
+        input.selectionStart,
+        input.selectionEnd,
+        "end",
+      );
+      updateComposer();
+      break;
+    }
+    case "preview-editor": {
+      if (composerPreviewing) {
+        stopComposerPreview();
+        break;
+      }
+      const draft = updateComposer();
+      if (!draft) break;
+      const generation = ++composerGeneration;
+      composerPreviewing = true;
+      $("preview-editor").textContent = "停止试听";
+      try {
+        await engine.scheduleNotes(
+          draft.notes.slice(0, 64),
+          draft.bpm,
+          instrument,
+          {
+            volume: volume(),
+            onComplete: () => {
+              if (generation === composerGeneration) stopComposerPreview();
+            },
+          },
+        );
+      } catch (error) {
+        if (generation === composerGeneration) {
+          stopComposerPreview();
+          toast(error instanceof Error ? error.message : "试听失败，请重试。");
+        }
+      }
+      break;
+    }
+    case "choose-fragment":
+    case "select-range":
+      if (playing) break;
+      stopSong();
+      if (chartExpanded) setChartExpanded(false);
+      selectingRange =
+        el.dataset.action === "choose-fragment" || !selectingRange;
+      rangeAnchor = null;
+      updateFragmentUI();
+      $("songs-card").scrollIntoView?.({ block: "start", behavior: "smooth" });
+      $("select-range").focus({ preventScroll: true });
+      break;
+    case "range-all":
+      if (playing) break;
+      stopSong();
+      selectingRange = false;
+      rangeAnchor = null;
+      $<HTMLInputElement>("range-start").value = "1";
+      $<HTMLInputElement>("range-end").value = String(score.notes.length);
+      updateFragmentUI();
+      break;
+    case "return-practice":
+      tunerCard.scrollIntoView?.({ block: "start", behavior: "smooth" });
+      $("practice-button").focus({ preventScroll: true });
       break;
     case "edit-score":
       stopSong();
@@ -1728,6 +2009,7 @@ document.addEventListener("click", async (event) => {
       markCalibrationManual();
       fillMicrophoneSettings({ ...DEFAULT_MICROPHONE_SETTINGS });
       break;
+    case "response-preset":
     case "mic-preset": {
       const presets: Record<string, Partial<MicrophoneSettings>> = {
         soft: { inputGain: 2, noiseThreshold: 0.004, clarityThreshold: 0.87 },
@@ -1738,7 +2020,18 @@ document.addEventListener("click", async (event) => {
         },
         noisy: { inputGain: 1, noiseThreshold: 0.02, clarityThreshold: 0.93 },
       };
-      const preset = presets[el.dataset.preset ?? ""];
+      const responses: Record<string, Partial<MicrophoneSettings>> = {
+        fast: { updateRateHz: 60, fftSize: 2048, octaveConfirmationMs: 80 },
+        balanced: {
+          updateRateHz: 30,
+          fftSize: 4096,
+          octaveConfirmationMs: 180,
+        },
+        low: { updateRateHz: 30, fftSize: 8192, octaveConfirmationMs: 180 },
+      };
+      const preset = (
+        el.dataset.action === "response-preset" ? responses : presets
+      )[el.dataset.preset ?? ""];
       if (preset) {
         markCalibrationManual();
         for (const [key, value] of Object.entries(preset)) {
@@ -1798,6 +2091,7 @@ document.addEventListener("click", async (event) => {
       $("bpm-text").textContent = `${record.bpm} BPM`;
       $<HTMLInputElement>("range-start").value = String(record.rangeStart);
       $<HTMLInputElement>("range-end").value = String(record.rangeEnd);
+      updateFragmentUI();
       $<HTMLDialogElement>("history-dialog").close();
       setView("songs");
       $("practice-result").hidden = true;
@@ -1817,19 +2111,14 @@ document.addEventListener("click", async (event) => {
     case "import-history":
       $<HTMLInputElement>("history-file").click();
       break;
-    case "save-editor":
-      try {
-        storeScore(
-          parseJianpu(
-            $<HTMLTextAreaElement>("editor-text").value,
-            $<HTMLInputElement>("editor-title").value || "我的旋律",
-          ),
-        );
+    case "save-editor": {
+      const draft = updateComposer();
+      if (draft) {
+        storeScore(draft);
         $<HTMLDialogElement>("editor-dialog").close();
-      } catch (e) {
-        toast((e as Error).message);
       }
       break;
+    }
     case "save-ocr":
       try {
         storeScore(
@@ -1904,8 +2193,7 @@ document.addEventListener("click", async (event) => {
         clearTimeout(loopTimer);
         loopTimer = 0;
       }
-      el.classList.toggle("selected", loop);
-      el.setAttribute("aria-pressed", String(loop));
+      updateFragmentUI();
       break;
     case "export": {
       const blob = new Blob(
@@ -2001,6 +2289,7 @@ $("score-file").addEventListener("change", async () => {
   }
 });
 $("score-select").addEventListener("change", () => {
+  stopSong();
   score =
     [...builtinScores, ...customScores].find(
       (s) => s.id === $<HTMLSelectElement>("score-select").value,
@@ -2008,11 +2297,69 @@ $("score-select").addEventListener("change", () => {
   renderScore();
 });
 $("bpm").addEventListener("input", () => {
+  stopSong();
   $("bpm-text").textContent = `${$<HTMLInputElement>("bpm").value} BPM`;
+  updateFragmentUI();
 });
 $("transpose").addEventListener("change", () => {
+  stopSong();
   transpose = Number($<HTMLSelectElement>("transpose").value);
   renderNoteTokens();
+});
+for (const id of ["range-start", "range-end"]) {
+  $(id).addEventListener("input", () => {
+    stopSong();
+    selectingRange = false;
+    rangeAnchor = null;
+    updateFragmentUI();
+  });
+}
+$("editor-dialog").addEventListener("close", stopComposerPreview);
+$("editor-dialog").addEventListener("cancel", stopComposerPreview);
+for (const id of [
+  "editor-text",
+  "editor-title",
+  "editor-format",
+  "editor-bpm",
+  "editor-key",
+  "editor-meter",
+]) {
+  $(id).addEventListener("input", () => {
+    stopComposerPreview();
+    updateComposer();
+  });
+}
+$("editor-file").addEventListener("change", async () => {
+  const input = $<HTMLInputElement>("editor-file");
+  const file = input.files?.[0];
+  if (!file) return;
+  stopComposerPreview();
+  const generation = composerGeneration;
+  try {
+    if (file.size > 200_000)
+      throw new Error("TXT 文件请小于 200 KB，可分段导入。");
+    const text = await file.text();
+    if (
+      generation !== composerGeneration ||
+      !$<HTMLDialogElement>("editor-dialog").open
+    )
+      return;
+    $<HTMLTextAreaElement>("editor-text").value = text.replace(/^\uFEFF/, "");
+    $<HTMLInputElement>("editor-title").value = file.name
+      .replace(/\.txt$/i, "")
+      .slice(0, 100);
+    updateComposer();
+  } catch (error) {
+    if (generation === composerGeneration) {
+      $("editor-error").textContent =
+        error instanceof Error
+          ? error.message
+          : "读取失败，请使用 UTF-8 编码的 TXT 文件。";
+      $("editor-error").hidden = false;
+    }
+  } finally {
+    input.value = "";
+  }
 });
 $("volume").addEventListener("input", () => {
   $("volume-text").textContent = $<HTMLInputElement>("volume").value + "%";
@@ -2254,7 +2601,7 @@ function draw(now: number) {
   }
   ctx.stroke();
   ctx.restore();
-  if (now - lastUI > 100) {
+  if (now - lastUI >= 1000 / microphoneSettings.updateRateHz) {
     lastUI = now;
     setText("chart-range", `自适应音域 ${noteLabel(low)} – ${noteLabel(high)}`);
     setText(

@@ -98,6 +98,7 @@ const microphoneFields: Record<keyof MicrophoneSettings, string> = {
   clarityThreshold: "#mic-clarity",
   updateRateHz: "#mic-refresh",
   fftSize: "#mic-window",
+  octaveConfirmationMs: "#mic-octave-confirm",
 };
 
 function editMicrophoneSettings(settings: Readonly<MicrophoneSettings>) {
@@ -213,6 +214,10 @@ function callbacks(): ScheduledCallbacks {
 
 async function saveMelody(title: string, notation: string) {
   await click('[data-action="editor"]');
+  element<HTMLSelectElement>("#editor-format").value = "jianpu";
+  element<HTMLInputElement>("#editor-bpm").value = "80";
+  element<HTMLInputElement>("#editor-meter").value = "4/4";
+  element<HTMLSelectElement>("#editor-key").value = "C";
   element<HTMLInputElement>("#editor-title").value = title;
   element<HTMLTextAreaElement>("#editor-text").value = notation;
   await click('[data-action="save-editor"]');
@@ -314,6 +319,177 @@ afterAll(() => {
 });
 
 describe("practice room integration", () => {
+  it("inserts keypad notes at the selection and previews the result before saving", async () => {
+    await click('[data-action="editor"]');
+    const input = element<HTMLTextAreaElement>("#editor-text");
+    input.value = "1 2 3";
+    input.setSelectionRange(2, 3);
+    element<HTMLSelectElement>("#editor-octave").value = "1";
+    element<HTMLSelectElement>("#editor-duration").value = "0.5";
+    await click('[data-action="editor-note"][data-degree="5"]');
+    expect(input.value).toBe("1 5'_ 3");
+    expect(text("#editor-summary")).toContain("3 个音符");
+    expect(text("#editor-preview-notes")).toContain("G5(0.5拍)");
+    expect(audio.scheduleNotes).not.toHaveBeenCalled();
+    await click("#preview-editor");
+    expect(audio.scheduleNotes.mock.lastCall![0]).toEqual([
+      { midi: 60, beats: 1 },
+      { midi: 79, beats: 0.5 },
+      { midi: 64, beats: 1 },
+    ]);
+    const previous = callbacks();
+    await click("#editor-dialog [data-close]");
+    expect(text("#preview-editor")).toBe("试听草稿");
+    previous.onComplete();
+    expect(text("#practice-button")).toBe("开始练习");
+  });
+
+  it("shows malformed pasted text inline without saving or dropping its bad line", async () => {
+    const before = localStorage.getItem("shengzhun-scores");
+    await click('[data-action="editor"]');
+    element<HTMLTextAreaElement>("#editor-text").value = "1 2\n错误 3";
+    await click("#save-editor");
+    expect(element<HTMLDialogElement>("#editor-dialog").open).toBe(true);
+    expect(text("#editor-error")).toContain("第 2 行");
+    expect(localStorage.getItem("shengzhun-scores")).toBe(before);
+  });
+
+  it("loads an exact current-score copy and saves explicit pitches and fractional durations", async () => {
+    await saveMelody("原谱", "1=D 6/8\n1 2_ 0");
+    const original = element<HTMLSelectElement>("#score-select").value;
+    await click('[data-action="editor"]');
+    await click('[data-action="editor-current"]');
+    expect(element<HTMLSelectElement>("#editor-format").value).toBe("notes");
+    expect(element<HTMLInputElement>("#editor-meter").value).toBe("6/8");
+    expect(element<HTMLTextAreaElement>("#editor-text").value).toBe(
+      "D4:1 E4:0.5 R:1",
+    );
+    element<HTMLTextAreaElement>("#editor-text").value =
+      "D4:0.3333333333333333 E4:0.5 R:1";
+    await click("#save-editor");
+    expect(element<HTMLSelectElement>("#score-select").value).not.toBe(
+      original,
+    );
+    const stored = JSON.parse(localStorage.getItem("shengzhun-scores")!);
+    expect(
+      stored.find((s: { id: string }) => s.id === original).notes[0].beats,
+    ).toBe(1);
+    expect(stored.at(-1)).toMatchObject({
+      timeSignature: "6/8",
+      notes: [
+        { midi: 62, beats: 1 / 3 },
+        { midi: 64, beats: 0.5 },
+        { midi: null, beats: 1 },
+      ],
+    });
+    element<HTMLSelectElement>("#editor-format").value = "jianpu";
+  });
+
+  it("imports TXT as an editable draft rather than immediately saving it", async () => {
+    await click('[data-action="editor"]');
+    const before = localStorage.getItem("shengzhun-scores");
+    const input = element<HTMLInputElement>("#editor-file");
+    Object.defineProperty(input, "files", {
+      configurable: true,
+      value: [
+        {
+          name: "我的段落.txt",
+          size: 40,
+          text: async () => "\uFEFF1=F\n1 2 3",
+        },
+      ],
+    });
+    input.dispatchEvent(new Event("change", { bubbles: true }));
+    await settle();
+    expect(element<HTMLInputElement>("#editor-title").value).toBe("我的段落");
+    expect(text("#editor-preview-notes")).toContain("F4");
+    expect(localStorage.getItem("shengzhun-scores")).toBe(before);
+  });
+
+  it("selects a reversed fragment without sounding notes and repeats only that fragment", async () => {
+    await saveMelody("点选循环", "1 2 3 4 5");
+    try {
+      await click("#choose-fragment");
+      await click('[data-score-note="3"]');
+      await click('[data-score-note="1"]');
+      expect(element<HTMLInputElement>("#range-start").value).toBe("2");
+      expect(element<HTMLInputElement>("#range-end").value).toBe("4");
+      expect(document.querySelectorAll(".in-fragment")).toHaveLength(3);
+      expect(text("#fragment-summary")).toContain("第 2–4 音");
+      expect(audio.playNote).not.toHaveBeenCalled();
+      await click("#loop-button");
+      await click("#listen-button");
+      const notes = [
+        { midi: 62, beats: 1 },
+        { midi: 64, beats: 1 },
+        { midi: 65, beats: 1 },
+      ];
+      expect(audio.scheduleNotes.mock.lastCall![0]).toEqual(notes);
+      callbacks().onComplete();
+      await vi.advanceTimersByTimeAsync(1000);
+      expect(audio.scheduleNotes).toHaveBeenCalledTimes(2);
+      expect(audio.scheduleNotes.mock.lastCall![0]).toEqual(notes);
+      callbacks().onComplete();
+      await vi.advanceTimersByTimeAsync(0);
+      await click('[data-action="range-all"]');
+      await vi.advanceTimersByTimeAsync(1500);
+      expect(audio.scheduleNotes).toHaveBeenCalledTimes(2);
+      expect(text("#fragment-summary")).toContain("整首 · 5 音");
+    } finally {
+      if (element("#loop-button").getAttribute("aria-pressed") === "true")
+        await click("#loop-button");
+    }
+  });
+
+  it("supports a one-note fragment and manual range changes update the highlight", async () => {
+    await saveMelody("单音循环", "1 2 3");
+    await click("#select-range");
+    await click('[data-score-note="1"]');
+    await click('[data-score-note="1"]');
+    expect(text("#fragment-summary")).toContain("第 2–2 音 · 1 音");
+    const input = element<HTMLInputElement>("#range-end");
+    input.value = "3";
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    expect(document.querySelectorAll(".in-fragment")).toHaveLength(2);
+  });
+
+  it("stages fast response without changing sensitivity and persists it only on save", async () => {
+    try {
+      await click('[data-action="settings"]');
+      await click('[data-action="mic-preset"][data-preset="soft"]');
+      const calls = audio.configureMicrophone.mock.calls.length;
+      await click('[data-action="response-preset"][data-preset="fast"]');
+      expect(element<HTMLInputElement>("#mic-gain").value).toBe("2");
+      expect(element<HTMLInputElement>("#mic-gate").value).toBe("0.004");
+      expect(element<HTMLSelectElement>("#mic-refresh").value).toBe("60");
+      expect(element<HTMLSelectElement>("#mic-window").value).toBe("2048");
+      expect(element<HTMLSelectElement>("#mic-octave-confirm").value).toBe(
+        "80",
+      );
+      expect(audio.setMicrophonePreview.mock.lastCall![0]).toMatchObject({
+        inputGain: 2,
+        noiseThreshold: 0.004,
+        octaveConfirmationMs: 80,
+      });
+      expect(audio.configureMicrophone).toHaveBeenCalledTimes(calls);
+      await click('[data-action="save-settings"]');
+      expect(audio.configureMicrophone.mock.lastCall![0]).toMatchObject({
+        updateRateHz: 60,
+        fftSize: 2048,
+        octaveConfirmationMs: 80,
+      });
+      await click('[data-action="settings"]');
+      expect(element<HTMLSelectElement>("#mic-octave-confirm").value).toBe(
+        "80",
+      );
+      await click('[data-action="response-preset"][data-preset="low"]');
+      await click("#settings-dialog [data-close]");
+      await click('[data-action="settings"]');
+      expect(element<HTMLSelectElement>("#mic-window").value).toBe("2048");
+    } finally {
+      await restorePracticeSettings();
+    }
+  });
   it.each([
     ["tuner", "Find your frequency.", "实时音准仪"],
     ["match", "Feel the resonance.", "标准音模唱"],
@@ -406,6 +582,7 @@ describe("practice room integration", () => {
       clarityThreshold: 0.91,
       updateRateHz: 20,
       fftSize: 8192,
+      octaveConfirmationMs: 80,
     };
     try {
       await click('[data-action="settings"]');
@@ -719,7 +896,8 @@ describe("practice room integration", () => {
     await click("#listen-button");
     const stops = audio.stopPlayback.mock.calls.length;
     await saveMelody("编谱保存回归", "1 2 3- 0");
-    expect(audio.stopPlayback).toHaveBeenCalledTimes(stops + 1);
+    // Opening the composer stops the demonstration; saving invalidates its timeline again.
+    expect(audio.stopPlayback).toHaveBeenCalledTimes(stops + 2);
     expect(text("#score-title")).toBe("编谱保存回归");
     expect(document.querySelectorAll(".score-note")).toHaveLength(4);
     expect(text("#score-notes")).toContain("C4");
@@ -1447,6 +1625,8 @@ describe("completed practice history and recovery", () => {
     expect(transpose.value).toBe("-3");
     expect(element<HTMLInputElement>("#range-start").value).toBe("2");
     expect(element<HTMLInputElement>("#range-end").value).toBe("3");
+    expect(text("#fragment-summary")).toContain("第 2–3 音");
+    expect(document.querySelectorAll(".in-fragment")).toHaveLength(2);
     expect(element<HTMLDialogElement>("#history-dialog").open).toBe(false);
     expect(document.activeElement).toBe(element("#practice-button"));
     expect(audio.scheduleNotes).not.toHaveBeenCalled();
@@ -1679,6 +1859,45 @@ describe("completed practice history and recovery", () => {
     } finally {
       if (element("#loop-button").getAttribute("aria-pressed") === "true")
         await click("#loop-button");
+    }
+  });
+});
+
+describe("responsive pitch readout", () => {
+  it("refreshes changing live pitch at the selected rate instead of waiting 100 ms", async () => {
+    const clock = vi.spyOn(performance, "now").mockReturnValue(900_000);
+    try {
+      await click('[data-action="settings"]');
+      await click('[data-action="response-preset"][data-preset="fast"]');
+      await click('[data-action="save-settings"]');
+      await click("#mic-button");
+      const onPitch = audio.startMicrophone.mock.lastCall![0] as (
+        frame: PitchFrame,
+      ) => void;
+      onPitch({
+        frequency: 261.63,
+        midi: 60,
+        cents: 0,
+        clarity: 1,
+        rms: 0.1,
+        time: 900,
+      });
+      scheduledDraw(900_000);
+      expect(text("#live-note")).toBe("C4");
+      clock.mockReturnValue(900_020);
+      onPitch({
+        frequency: 293.66,
+        midi: 62,
+        cents: 0,
+        clarity: 1,
+        rms: 0.1,
+        time: 900.02,
+      });
+      scheduledDraw(900_020);
+      expect(text("#live-note")).toBe("D4");
+    } finally {
+      clock.mockRestore();
+      await restorePracticeSettings();
     }
   });
 });

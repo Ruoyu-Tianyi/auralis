@@ -10,6 +10,20 @@ const frame = (midi: number | null, time: number): PitchFrame => ({
   clarity: 1,
 });
 describe("octave confirmation", () => {
+  it("offers faster octave confirmation without delaying ordinary note changes", () => {
+    const filter = new PitchStability();
+    filter.process(frame(48, 0), 80);
+    expect(filter.process(frame(60, 0.02), 80).midi).toBeNull();
+    expect(filter.process(frame(60, 0.09), 80).midi).toBeNull();
+    expect(filter.process(frame(60, 0.1), 80).midi).toBe(60);
+    expect(filter.process(frame(62, 0.12), 80).midi).toBe(62);
+  });
+  it("can disable confirmation for immediate octave tracking", () => {
+    const filter = new PitchStability();
+    filter.process(frame(48, 0), 0);
+    expect(filter.process(frame(60, 0.02), 0).midi).toBe(60);
+    expect(filter.process(frame(48, 0.04), 0).midi).toBe(48);
+  });
   it("suppresses a short C3 to C4 error without drawing a false C3 plateau", () => {
     const filter = new PitchStability();
     expect(filter.process(frame(48, 0)).midi).toBe(48);

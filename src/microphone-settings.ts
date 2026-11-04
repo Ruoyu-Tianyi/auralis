@@ -9,6 +9,8 @@ export interface MicrophoneSettings {
   clarityThreshold: number;
   updateRateHz: 10 | 20 | 30 | 60;
   fftSize: 2048 | 4096 | 8192;
+  /** Extra confirmation for octave jumps; zero favors immediate response. */
+  octaveConfirmationMs: 0 | 80 | 180;
 }
 
 export const DEFAULT_MICROPHONE_SETTINGS: Readonly<MicrophoneSettings> =
@@ -20,6 +22,7 @@ export const DEFAULT_MICROPHONE_SETTINGS: Readonly<MicrophoneSettings> =
     clarityThreshold: 0.87,
     updateRateHz: 30,
     fftSize: 4096,
+    octaveConfirmationMs: 180,
   });
 
 function normalizeRecord(
@@ -49,6 +52,7 @@ function normalizeRecord(
   }
   const rate = source.updateRateHz;
   const fftSize = source.fftSize;
+  const octave = source.octaveConfirmationMs;
   return {
     inputGain: bounded("inputGain", 0.5, 4),
     noiseThreshold: bounded("noiseThreshold", 0.001, 0.05),
@@ -63,6 +67,10 @@ function normalizeRecord(
       fftSize === 2048 || fftSize === 4096 || fftSize === 8192
         ? fftSize
         : fallback.fftSize,
+    octaveConfirmationMs:
+      octave === 0 || octave === 80 || octave === 180
+        ? octave
+        : fallback.octaveConfirmationMs,
   };
 }
 

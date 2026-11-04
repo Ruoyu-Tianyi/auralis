@@ -5,6 +5,21 @@ import {
 } from "./microphone-settings";
 
 describe("microphone settings normalization", () => {
+  it("migrates legacy settings to the existing octave guard and validates new choices", () => {
+    expect(
+      normalizeMicrophoneSettings({ inputGain: 2 }).octaveConfirmationMs,
+    ).toBe(180);
+    for (const value of [0, 80, 180])
+      expect(
+        normalizeMicrophoneSettings({ octaveConfirmationMs: value })
+          .octaveConfirmationMs,
+      ).toBe(value);
+    for (const value of [-1, 100, "80", null])
+      expect(
+        normalizeMicrophoneSettings({ octaveConfirmationMs: value })
+          .octaveConfirmationMs,
+      ).toBe(180);
+  });
   it("keeps the existing listening defaults and accepts legacy saved settings", () => {
     expect(normalizeMicrophoneSettings()).toEqual({
       inputGain: 1,
@@ -14,6 +29,7 @@ describe("microphone settings normalization", () => {
       clarityThreshold: 0.87,
       updateRateHz: 30,
       fftSize: 4096,
+      octaveConfirmationMs: 180,
     });
     expect(normalizeMicrophoneSettings({ a4: 442, latency: 100 })).toEqual(
       DEFAULT_MICROPHONE_SETTINGS,

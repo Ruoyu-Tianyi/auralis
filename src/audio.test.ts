@@ -353,6 +353,42 @@ function mockLiveMicrophone(frequency = 440, amplitude = 0.004) {
 }
 
 describe("isolated draft microphone preview", () => {
+  it("uses independent octave response times for committed and preview input", async () => {
+    const browser = mockLiveMicrophone();
+    const engine = new AudioEngine();
+    engine.configureMicrophone({ updateRateHz: 60 });
+    const mainFrame = vi.fn(),
+      previewFrame = vi.fn();
+    engine.setMicrophonePreview(
+      normalizeMicrophoneSettings({
+        updateRateHz: 60,
+        fftSize: 2048,
+        octaveConfirmationMs: 80,
+      }),
+      previewFrame,
+    );
+    await engine.startMicrophone(mainFrame);
+    let frequency = midiToFrequency(48);
+    for (const analyser of browser.analysers)
+      analyser.getFloatTimeDomainData.mockImplementation(
+        (samples: Float32Array) =>
+          samples.set(signal(frequency, 48000, 0.2, samples.length)),
+      );
+    browser.step(0);
+    expect(mainFrame.mock.lastCall![0].midi).toBeCloseTo(48, 1);
+    expect(previewFrame.mock.lastCall![0].midi).toBeCloseTo(48, 1);
+    frequency = midiToFrequency(60);
+    browser.step(20);
+    expect(mainFrame.mock.lastCall![0].midi).toBeNull();
+    expect(previewFrame.mock.lastCall![0].midi).toBeNull();
+    browser.step(100);
+    expect(mainFrame.mock.lastCall![0].midi).toBeNull();
+    expect(previewFrame.mock.lastCall![0].midi).toBeCloseTo(60, 1);
+    browser.step(200);
+    expect(mainFrame.mock.lastCall![0].midi).toBeCloseTo(60, 1);
+    expect(browser.getUserMedia).toHaveBeenCalledOnce();
+    await engine.close();
+  });
   it("analyzes one stream with independent draft settings and preserves committed frames", async () => {
     const browser = mockLiveMicrophone();
     const engine = new AudioEngine();

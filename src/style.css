@@ -23,12 +23,227 @@
   --violet: #a79aff;
   --radius: 20px;
 }
+
+/* A compact writing desk and a visible, shared fragment transport. */
+#editor-dialog.composer-dialog {
+  width: min(690px, calc(100% - 24px));
+  max-height: 92dvh;
+  padding: 22px;
+  overflow: hidden;
+}
+#editor-dialog.composer-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+.composer-dialog > .dialog-head,
+.composer-actions {
+  flex-shrink: 0;
+}
+.composer-body {
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 0 6px 12px 0;
+}
+.composer-dialog .field {
+  margin: 12px 0;
+  gap: 7px;
+}
+.composer-options {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) repeat(
+      2,
+      minmax(0, 0.8fr)
+    );
+  gap: 12px;
+}
+#editor-keypad .composer-options {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.composer-dialog .composer-meter {
+  max-width: 150px;
+}
+.composer-toolbar {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.composer-toolbar button {
+  min-height: 40px;
+}
+.composer-dialog #editor-text {
+  min-height: 110px;
+  font-size: 16px;
+}
+.composer-keys {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 7px;
+}
+.composer-keys button {
+  min-height: 46px;
+  border-radius: 10px;
+  border: 1px solid #6fe6e940;
+  background: linear-gradient(160deg, #6fe6e913, #a79aff0b);
+  font-size: 19px;
+  color: var(--cyan);
+}
+.composer-keys button:hover {
+  background: #6fe6e924;
+}
+.composer-preview {
+  padding: 14px;
+  margin-top: 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #080f1966;
+  font-size: 12px;
+  line-height: 1.8;
+}
+.composer-preview strong {
+  color: var(--cyan);
+  font-weight: 500;
+}
+#editor-preview-notes {
+  margin-top: 8px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.composer-actions {
+  display: flex;
+  gap: 10px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.composer-actions > button {
+  flex: 1;
+}
+.import-manual {
+  width: 100%;
+  margin: 0 0 14px;
+}
+.fragment-dock {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+#fragment-summary {
+  flex: 1;
+  font-size: 11px;
+  color: var(--muted);
+}
+.fragment-dock .loop-toggle {
+  padding: 8px 12px;
+  min-height: 40px;
+  font-size: 12px;
+}
+.loop-toggle.selected,
+.response-presets .selected {
+  color: var(--cyan);
+  border-color: #6fe6e966;
+  background: #6fe6e915;
+}
+.fragment-toolbar {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin: 14px 20px;
+}
+.fragment-toolbar > button,
+.return-practice {
+  min-height: 44px;
+}
+.fragment-toolbar > p {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.8;
+  color: var(--muted);
+}
+.score-note.in-fragment {
+  border-color: #6fe6e977;
+  background: #6fe6e918;
+}
+.score-note.range-anchor {
+  outline: 2px solid var(--cyan);
+  outline-offset: -2px;
+}
+.return-practice {
+  margin: 8px 20px;
+}
+.fragment-toolbar button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+@media (max-width: 560px) {
+  #editor-dialog.composer-dialog {
+    padding: 16px;
+  }
+  .composer-dialog .dialog-head {
+    margin-bottom: 4px;
+  }
+  .composer-dialog .dialog-head h2 {
+    font-size: 18px;
+    margin: 0;
+  }
+  .composer-dialog .dialog-head .eyebrow {
+    display: none;
+  }
+  .composer-dialog .field input,
+  .composer-dialog .field select {
+    font-size: 16px;
+    padding: 10px 8px;
+    min-width: 0;
+  }
+  .composer-options {
+    gap: 8px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .composer-keys {
+    gap: 5px;
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .composer-keys button {
+    min-height: 44px;
+  }
+  .composer-actions > button {
+    padding: 12px 8px;
+    font-size: 12px;
+    min-width: 0;
+  }
+  .fragment-dock {
+    gap: 8px;
+  }
+  .fragment-dock .text-button {
+    min-height: 40px;
+    font-size: 12px;
+  }
+  #fragment-summary {
+    font-size: 10px;
+  }
+  .fragment-dock .loop-toggle {
+    padding: 8px;
+    font-size: 11px;
+  }
+  .fragment-toolbar {
+    gap: 8px;
+  }
+  .fragment-toolbar > button {
+    font-size: 11px;
+  }
+  .tuner-card,
+  .songs-card {
+    scroll-margin-top: 76px;
+  }
+}
 * {
   box-sizing: border-box;
 }
 body {
   margin: 0;
-  min-width: 320px;
+  min-width: min(320px, 100%);
 }
 body::before {
   content: "";
@@ -3463,7 +3678,7 @@ dialog > p,
     line-height: 1.55;
   }
   body[data-mode="songs"] .pitch-chart {
-    height: clamp(140px, calc(100svh - 495px), 330px);
+    height: clamp(140px, calc(100svh - 535px), 330px);
   }
   .chart-focus-dialog .pitch-chart,
   body[data-mode="songs"] .chart-focus-dialog .pitch-chart {

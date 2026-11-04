@@ -340,6 +340,7 @@ export class AudioEngine {
         options,
         analysis.amplifiedSamples,
       ),
+      options.octaveConfirmationMs,
     );
   }
 
