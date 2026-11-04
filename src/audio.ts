@@ -1,4 +1,5 @@
 import { PitchDetector } from "pitchy";
+import { PitchStability } from "./pitch-stability";
 import {
   DEFAULT_MICROPHONE_SETTINGS,
   normalizeMicrophoneSettings,
@@ -36,6 +37,7 @@ interface Voice {
 }
 
 interface MicrophoneAnalysis {
+  stability: PitchStability;
   samples: Float32Array<ArrayBuffer>;
   amplifiedSamples: Float32Array<ArrayBuffer>;
   detector: Detector;
@@ -306,6 +308,7 @@ export class AudioEngine {
       amplifiedSamples: new Float32Array(fftSize),
       detector,
       nextFrameTime: -Infinity,
+      stability: new PitchStability(),
     };
   }
 
@@ -327,14 +330,16 @@ export class AudioEngine {
       analysis.nextFrameTime = timestamp + interval;
     }
     analyser.getFloatTimeDomainData(analysis.samples);
-    return detectPitchFrame(
-      analysis.samples,
-      sampleRate,
-      this.a4,
-      timestamp / 1000,
-      analysis.detector,
-      options,
-      analysis.amplifiedSamples,
+    return analysis.stability.process(
+      detectPitchFrame(
+        analysis.samples,
+        sampleRate,
+        this.a4,
+        timestamp / 1000,
+        analysis.detector,
+        options,
+        analysis.amplifiedSamples,
+      ),
     );
   }
 
