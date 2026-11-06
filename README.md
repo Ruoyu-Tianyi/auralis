@@ -1,149 +1,216 @@
-# Auralis · Vocal Practice Studio
+<p align="center">
+  <a href="https://auralis.tianyizhou.cn/">
+    <img src="public/icon.svg" width="88" height="88" alt="Auralis 标志">
+  </a>
+</p>
 
-一个开源的浏览器人声练习室：听标准音、看自己的音高曲线，再按旋律练习音准与节奏。英文视觉标题搭配中文操作，方便理解音分、曲谱与练习反馈。前端使用 TypeScript、Vite 和 Web Audio；日常练习无需账号或应用服务器。
+<h1 align="center">Auralis</h1>
 
-**在线使用：[打开 Auralis](https://auralis.tianyizhou.cn/)**
+<p align="center">
+  <strong>听一个音，唱一段旋律，看见自己的音准。</strong><br>
+  开源的浏览器音准与节奏练习室 · Vocal Practice Studio
+</p>
 
-**v0.3.0**：支持粘贴简谱或音名、导入 TXT 草稿、点按编谱和保存前试听；直接点选起止音符循环练习；新增快速、均衡、稳健低音响应预设，实时读数跟随检测频率更新。
+<p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-6fe6e9?style=flat-square" alt="MIT License"></a>
+  <a href="https://github.com/Ruoyu-Tianyi/singing-key-practice/actions/workflows/pages.yml"><img src="https://github.com/Ruoyu-Tianyi/singing-key-practice/actions/workflows/pages.yml/badge.svg?branch=main" alt="测试、构建与 Pages 部署状态"></a>
+  <a href="CONTRIBUTING.md"><img src="https://img.shields.io/badge/PRs-welcome-a79aff?style=flat-square" alt="欢迎贡献"></a>
+</p>
 
-[完整使用指南](docs/USER_GUIDE.md) · [迭代路线图](docs/ROADMAP.md) · [参与贡献](CONTRIBUTING.md) · [反馈问题](https://github.com/Ruoyu-Tianyi/singing-key-practice/issues/new?template=bug_report.yml) · [查看练习记录界面](docs/preview-history.png)
+<p align="center">
+  <a href="https://auralis.tianyizhou.cn/"><strong>立即练习 ↗</strong></a> ·
+  <a href="docs/USER_GUIDE.md">使用指南</a> ·
+  <a href="CHANGELOG.md">更新记录</a> ·
+  <a href="https://github.com/Ruoyu-Tianyi/singing-key-practice/issues/new/choose">反馈与建议</a>
+</p>
 
-备用入口：[Vercel 原地址](https://singing-key-practice.vercel.app/) · [GitHub Pages](https://ruoyu-tianyi.github.io/singing-key-practice/)。各域名的浏览器本地数据独立，曲谱与练习记录分别支持 JSON 导出、导入迁移，收音设置需重新校准。
+<p align="center"><strong>简体中文</strong> · <a href="README.en.md">English</a></p>
 
-源码：[Ruoyu-Tianyi/singing-key-practice](https://github.com/Ruoyu-Tianyi/singing-key-practice)。公开仓库，原创代码使用 MIT 许可。
+---
 
-![Auralis 桌面界面](docs/preview-desktop.jpg)
+唱歌时知道自己“有点不准”，却说不清偏高还是偏低？Auralis 把麦克风里的声音变成实时音高曲线，让你从一个标准音开始，逐步练到歌曲中的某一段。
 
-[查看手机布局](docs/preview-mobile.jpg) · [查看收音设置](docs/preview-settings.jpg) · [查看手动编谱](docs/preview-composer.png)。深夜蓝背景搭配冰青、柔紫的音高轨迹，原生 SVG 标志融合字母 A、人声音高曲线和轨道；英文采用自托管的 Space Grotesk 字体。名称与资产说明见 [品牌设计](docs/BRAND.md)。
+**打开网页就能练习，无需注册。** 适配手机、平板和电脑；麦克风音频只在本机分析，不录音、不上传。
 
-## 可以做什么
+<p align="center">
+  <a href="https://auralis.tianyizhou.cn/">
+    <img src="docs/preview-readme.jpg" width="960" alt="Auralis 曲谱练习界面：音高图、片段选择、速度与循环操作">
+  </a>
+</p>
 
-- **实时音准仪**：全宽的大幅音高曲线，支持进一步放大；纵轴根据最近 10 秒整段声音自动调整，跨八度的历史曲线完整保留，稳定后再缩小音域。显示音名、频率、音分偏差和输入强度；±25 音分以内显示为唱准。
-- **标准音模唱**：点击两组八度琴键或调整目标音，通过扬声器/耳机听音，再模唱。提供钢琴风格与手风琴风格的本地合成音色；默认 A4 = 440 Hz，可调整为 430–450 Hz。
-- **曲谱练习**：内置《小星星》《欢乐颂》和 C 大调音阶；支持示范、4 拍预备、节拍器、30–220 BPM、选择音符片段、±12 半音移调与循环练习。
-- **导入与编谱**：导入 MusicXML、MXL、MIDI 和本项目 JSON；手动面板支持简谱、音名与拍数、TXT 文字、点按音符、调号与拍号、即时校验和草稿试听。可载入当前曲谱副本继续编辑。图片/PDF 简谱可在浏览器生成 OCR 文字草稿，五线谱扫描件可选接入 Audiveris 服务。
-- **练习反馈与记录**：显示音准命中率、有效发声覆盖率与换音平均时间偏差。保存最近 100 次完成的曲谱练习，查看最近 7 天概览，并载入上次的速度、移调、片段再练；记录可单独导出、导入 JSON。自定义曲谱、练习设置和当天监听时长仍保存在当前浏览器。
-- **帮助与恢复**：帮助中心提供权限排障、收音建议、指标说明及可查看后复制的诊断信息。设备断开或系统中断音频后停止当前练习并提示重新开启；浏览器保存失败会明确提示备份。诊断不含录音、曲谱内容、练习历史，不会自动发送。
-- **收音设置**：提供轻声、日常和较吵环境预设，可调整分析增益、音量门限、识别音域、可信度、检测更新频率与分析窗口；自动校准根据环境采样和试唱推荐增益与门限。面板内实时预览音量、音名与最近 5 秒曲线，保存后用于正式练习并保存在本浏览器。
-- **多端界面**：按桌面、平板和手机屏幕调整布局，提供适合触控的操作区域，尊重系统减少动态效果设置。手机宽度下目标音、播放及曲谱开始操作紧接曲线，放大曲线时一起显示。麦克风与播放需要浏览器授权及用户点击。
+<p align="center"><sub>片段示范界面，紫色为目标音；截图未开启麦克风。界面采用英文视觉标题与中文操作。</sub></p>
 
-钢琴、手风琴均为合成音色，没有使用真实乐器录音采样。检测适用于独唱的单旋律；伴奏、多人声音、噪声和扬声器回传会影响结果。建议佩戴耳机，或先听示范再唱。
+<p align="center">
+  <a href="#features">功能亮点</a> · <a href="#start">开始练习</a> · <a href="#scores">导入与编谱</a> · <a href="#develop">本地运行</a> · <a href="#faq">常见问题</a> · <a href="#contribute">参与贡献</a>
+</p>
 
-## 本地运行
+<a id="features"></a>
 
-需要 **Node.js 22 或更新版本**、**pnpm 11.25.0**。在项目目录依次运行：
+## 为日常练声准备的工具
 
-```shell
-pnpm install
-pnpm dev
-```
+| 你想做什么 | Auralis 怎么帮你 |
+| --- | --- |
+| **看清偏高还是偏低** | 实时显示音名、频率和音分；曲线覆盖最近 10 秒，纵轴随整段音域调整，也可放大查看。 |
+| **先听准，再唱准** | 点击琴键或选择目标音，听钢琴 / 手风琴风格的合成标准音，再模唱比较。默认 A4 = 440 Hz，可调整。 |
+| **把难唱的一段单独练** | 点选起止音符，调慢速度、移调、听示范并循环练习。支持单音片段、节拍器和 4 拍预备。 |
+| **用自己的旋律练习** | 导入数字曲谱，或粘贴简谱、音名、TXT；点按输入、即时检查、试听草稿，再保存成练习模板。 |
+| **让收音适合自己的声音** | 调节灵敏度和门限；快速 / 均衡 / 稳健低音响应预设，边唱边看预览，也可先测环境声再试唱校准。 |
+| **回看每次完成的练习** | 查看音准命中、发声覆盖和换音偏差；保留最近 100 次完成记录与近 7 天概览，载入原片段再练。 |
 
-在本机浏览器打开开发服务器显示的地址，默认是 `http://localhost:5173`。点击“开启麦克风”并允许访问，再自然地唱一个持续音。
+<details>
+<summary><strong>看看手动编谱、手机布局和收音面板</strong></summary>
 
-```shell
-pnpm test
-pnpm build
-pnpm preview
-```
+**写一段旋律，试听后再保存**
 
-`pnpm test` 运行前端自动化测试；`pnpm build` 执行类型检查并生成 `dist/`；`pnpm preview` 预览构建结果。可选 Python 服务的测试命令为：
+![手动编谱：调号、拍号、点按音符与草稿试听](docs/preview-composer.png)
 
-```shell
-python -m unittest discover -s server -p "test_*.py"
-```
+<p align="center">
+  <img src="docs/preview-mobile.jpg" width="270" alt="手机练习布局">
+  <img src="docs/preview-settings.jpg" width="270" alt="收音设置与实时预览">
+  <img src="docs/preview-history.png" width="270" alt="练习记录面板的初始空状态">
+</p>
 
-当前验证范围和设备实测状态见 [验证记录](docs/VERIFICATION.md)。
+</details>
 
-本次界面改版保留既有曲谱、设置和练习统计的浏览器存储键；继续使用原域名即可读取原有数据。实时读数仅在数值变化时更新对应页面节点，减少重复改写。
+<a id="start"></a>
 
-## 怎样练习
+## 从一个舒服的音开始
 
-1. 在“实时音准仪”中开启麦克风，观察音高与输入强度。
-2. 在“标准音模唱”中选一个舒服的音，点击播放，听完后用“啊”或“呜”模唱。此模式的偏差以所选目标音为准；实时音准仪则对准最近的标准音。
-3. 在“曲谱练习”中选择曲目或导入文件，先听示范，再降低速度、选择片段开始练习。
+1. **听音。** 打开 [在线练习室](https://auralis.tianyizhou.cn/#match)，选择目标音，点击播放，先听一遍。
+2. **模唱。** 开启麦克风，用自然音量唱“啊”或“呜”，观察曲线与目标音的距离。
+3. **练片段。** 进入“曲谱练习”，选内置曲目或导入自己的旋律，点选一段，开启循环，放慢速度练习。
 
-练习默认不播放旋律提示音，以减少扬声器串音；可按需要启用。切到后台时会停止播放与麦克风监听。
+建议佩戴耳机，减少扬声器回传。声音太轻、曲线容易断开时，打开“收音设置”尝试轻声预设或自动校准；已有输入但显示跟不上时，可先试“快速响应”。调整满意后保存。
 
-**如何理解反馈**：音准命中率只计算检测到有效音高的时段，应与覆盖率一起看；未检测到人声不会给出音准分数。节奏反馈根据发声/换音时间估算，连续同音难以分辨；设置中的 0–500 ms 延迟校正用于时间偏差参考。它们是练习反馈，没有经过专业考试评分标定。
+[收音参数与校准说明](docs/USER_GUIDE.md#收音设置怎么调) · [理解练习反馈](docs/USER_GUIDE.md#理解结果与练习记录)
 
-## 调整收音
+<a id="scores"></a>
 
-点击曲线下方的“收音设置”，先使用预设或自动校准获得一组起始参数，再按需要微调。弹窗顶部固定显示实时预览，中间设置内容可独立滚动，标题和底部“保存设置 / 恢复收音默认值”操作始终可见。收音参数、预设和“恢复收音默认值”立即作用于面板预览；点击“保存设置”才会用于正式练习并保存，关闭弹窗会放弃未保存的改动。标准音 A4 与跟唱延迟仍在保存后生效，不参与收音草稿预览。旧版应用保存的设置可继续读取。
+## 把自己的旋律带进来
 
-在预览区点击“开启收音”后，可边唱边看音名、Hz、相对最近标准音的音分偏差，以及自动适应音域的 5 秒迷你曲线。音量条显示增益后的数字电平（dBFS），门限竖线使用相同的对数刻度；旁边同时显示原始输入换算的 dBFS，便于比较。滚动参数列表时，预览和保存按钮仍留在原位。
+| 来源 | 使用方式 |
+| --- | --- |
+| **手动简谱 / 音名 / TXT** | 粘贴文字或点按音符，预览、试听，再保存。也可载入现有曲谱副本继续编辑。 |
+| **MusicXML / MXL / MIDI** | 导入数字曲谱，提取一个旋律声部或轨道，试听后校对音高和拍数。 |
+| **Auralis JSON** | 导入本工具导出的曲谱，适合备份和在设备间手动传递。 |
+| **简谱图片 / PDF** | 浏览器内 OCR 生成待校对的文字草稿，确认后导入；八度点与时值可能识别错误。 |
+| **五线谱图片 / PDF** | 需要另行运行 [Audiveris 识别服务](server/README.md)。在线练习室本身不提供该服务。 |
 
-面板复用当前麦克风：已在主页面监听时，无需再次申请权限，关闭面板只停止预览，正式监听和评分继续使用已保存的参数；如果收音是在面板内新开启的，关闭或保存时也会停止这次收音。未完成授权时关闭面板，不会在授权稍后返回时留下继续运行的收音。预览不会通过扬声器回放人声，也不改变正式音高处理与评分；面板打开时仅暂缓绘制主曲线，正式音频分析照常运行。
-
-### 自动校准
-
-1. 点击“自动校准”，按提示允许麦克风访问，并保持安静 **4 秒**，测量当前环境声音。开始校准会暂停示范和曲谱播放，已有麦克风监听可直接复用。
-2. 环境采样完成后，页面会等待你准备好；点击“开始试唱”，再用平时练习的音量持续唱一个舒服的“啊”，采样 **6 秒**。
-3. 成功后，推荐的输入增益与音量门限会填入表单并用于预览。继续唱、观察音量和曲线，按需要手动微调，满意后点击“保存设置”。推荐不会自动保存，也不改动音域、可信度或其他检测选项。
-
-校准进行时参数和保存操作暂时锁定，可点击“取消校准”保留校准前的参数草稿。环境声与试唱太接近、有效样本不足或不连续、数据异常或没有可行参数等情况会给出失败提示，原参数不变；调整环境或距离后可以重新校准。关闭设置会清理校准：原先已在监听则保留正式监听，面板内新开的收音随关闭停止；切到后台会停止收音与校准。
-
-校准只根据原始数字音量（RMS）的统计值估计合适的分析增益和门限，不校准系统麦克风硬件、不判断真实削波，也不衡量唱准程度。更换设备、改变麦克风距离或环境声音后，可以重新校准。推荐值仍需结合实际练习微调，不能保证复杂环境中的识别准确率。
-
-| 选项                  | 默认值      | 可选范围与效果                                                                                                                        |
-| --------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| 收音灵敏度 · 输入增益 | 1.0×        | 0.5–4.0×；放大供分析的数字信号，也会放大背景声。不改变系统麦克风音量，不从扬声器播放人声。                                            |
-| 音量门限              | 0.008       | 0.001–0.050；调低更容易拾取轻声和尾音，也更容易收进环境声；调高会忽略较轻的声音，轻声曲线可能中断。                                   |
-| 最低音高              | 50 Hz       | 40–500 Hz；低于下限的音高估计不显示。                                                                                                 |
-| 最高音高              | 2200 Hz     | 200–3000 Hz；高于上限的音高估计不显示。最低音高必须小于最高音高。                                                                     |
-| 识别可信度门限        | 87%         | 60–99%；调高会更严格地过滤估计，曲线可能变少；调低更容易显示不稳定的音高。此比例是算法指标，不是唱准分数。                            |
-| 检测更新频率          | 30 次/秒    | 10、20、30、60 次/秒；较高可显示更密的变化，也增加计算与耗电。实际次数受设备性能和浏览器回调限制。                                    |
-| 分析窗口              | 4096 个采样 | 2048、4096、8192 个采样；长窗口包含更长的声音片段，可覆盖低音的更多周期，但响应变化可能更慢、计算更多；短窗口的低音识别可能较难稳定。 |
-
-轻声、日常、较吵环境预设分别使用 **2× / 0.004 / 87%**、**1× / 0.008 / 87%**、**1× / 0.020 / 93%** 的增益、音量门限与可信度组合。音域可选择宽音域 **50–2200 Hz**、偏低 **65–1000 Hz**、偏高 **130–2000 Hz**，或自定义上下限。音域过滤不会把声音移调到范围内，也不能代替降噪；任何预设都不能保证复杂环境中的准确率。
-
-这里有三种不同的“频率”：**音高 Hz** 表示声音高低，例如 A4 = 440 Hz；**检测更新次数/秒** 表示多久分析一次；只读的**音频处理采样率**表示浏览器每秒处理多少声音采样，由浏览器与设备决定。改变检测更新次数不会改变采样率或音高。分析窗口时长为采样数除以采样率：4096 个采样在 48,000 Hz 下约为 85.3 ms，这是音频片段跨度，不是端到端延迟保证。改变窗口后，可能需要重新调整跟唱延迟校正。[MDN：音频处理采样率](https://developer.mozilla.org/en-US/docs/Web/API/BaseAudioContext/sampleRate)、[浏览器动画回调](https://developer.mozilla.org/en-US/docs/Web/API/Window/requestAnimationFrame)、[分析窗口](https://developer.mozilla.org/en-US/docs/Web/API/AnalyserNode/fftSize)
-
-音量门限使用数字信号电平，不是实际声压；可信度来自 Pitchy 的音高估计。收音设置只影响本机分析，不录音、不上传，也不会监听回放麦克风声音。[MDN：时域采样](https://developer.mozilla.org/en-US/docs/Web/API/AnalyserNode/getFloatTimeDomainData)、[Pitchy 官方说明](https://github.com/ianprime0509/pitchy)
-
-## 导入曲谱
-
-| 文件/来源         | 当前行为                                                                                                                       |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| MusicXML / MXL    | 读取首个含音高的 part，再取其首个旋律 voice / staff；处理音高、休止、时值、延音线和移调。                                      |
-| MIDI              | 读取首个非打击乐、有音符的轨道；同起点和弦优先取高音，重叠音简化为单旋律。                                                     |
-| JSON              | 导入本工具导出的练习模板。适合在不同设备间手动传递曲谱。                                                                       |
-| 图片 / PDF 简谱   | Tesseract.js 本地文字识别；PDF 最多 10 页。先对照原谱修正文字，再确认导入。                                                    |
-| 图片 / PDF 五线谱 | 启动 [Audiveris 本地识别服务](server/README.md)后导入。当前工作区已准备便携环境并通过真实谱面验证；新克隆需要先安装/准备引擎。 |
-
-文件最大 20 MB，模板最多 10,000 个音符。反复记号按谱面顺序读一遍，整首使用统一速度；不会自动展开反复、还原完整乐队总谱或判断哪条声部是主唱。来源说明会提示简化。复杂曲谱优先从制谱软件导出 MusicXML，导入后仍应试听核对。
-
-简谱 OCR 不可靠保留上下八度点、减时线和附点，歌词或页码也可能干扰识别；它不能代替五线谱 OMR。手动简谱以中央 C 为 `1`，支持以下写法：
+在“手动编谱”选择 **简谱**，粘贴这段就能开始：
 
 ```text
 1=C 4/4
 BPM: 80
-1 2 3 4 | 5 6 7 1' | 1' 7 6 5 | 4 3 2 1-
+1 2_ 3_ 5- | 6 5 3 2 | 1---
 ```
 
-`0` 休止，`1'` 高八度，`1,` 低八度，`1_` 半拍，`1__` 四分之一拍，`1-` 两拍，`1.` 一拍半，`#1` / `b3` 为升降音。可写 `1=D` 指定调号；音符之间用空格分隔，拍数始终以四分音符为单位。
+`0` 是休止，`1'` 高八度，`1,` 低八度，`1_` 半拍，`1-` 两拍。需要直接指定音高和时值时，切到 **音名与拍数**：
 
-## 手机、平板与 HTTPS
+```text
+C4:1 D4:0.5 E4:0.5 G4:2 R:1
+```
 
-宽度不超过 760px 时，页面收起装饰性标题区，将目标音的升降、频率与播放放在曲线下方；曲谱模式也将曲目、速度、听示范和开始练习放在同一区域。放大曲线时这些操作随曲线进入放大视图，便于触屏练习。
+所有拍数以四分音符为一拍。手动面板 TXT 不超过 200 KB，草稿试听播放前 64 个音；保存后可听完整示范。数字曲谱按单旋律处理，不展开反复，整首采用统一速度。完整格式说明与限制见 [导入歌曲指南](docs/USER_GUIDE.md#导入歌曲)。
 
-电脑可用本机 `localhost`；手机/平板访问电脑的局域网 HTTP 地址时，浏览器通常不会提供麦克风。多端使用应把 `dist/` 部署到 HTTPS 静态站点，再在各设备访问同一地址。[浏览器麦克风安全上下文要求](https://developer.mozilla.org/en-US/docs/Web/API/MediaDevices/getUserMedia)
+<a id="develop"></a>
 
-GitHub Pages 可托管前端：在仓库的 **Settings → Pages** 选择 **GitHub Actions**，由构建流程安装依赖、运行 `pnpm build`，将 `dist/` 作为 Pages 构建产物发布。项目使用相对资源路径，可部署在仓库子路径；上线状态与最终地址应以成功的 Pages 部署结果为准。[GitHub 官方部署说明](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages)
+## 本地运行
 
-**Vercel 同样可托管前端**：直接导入本仓库，选择 Vite、Node.js 22.x 和 `main` 生产分支；仓库已提供安装、构建与输出目录配置。部署成功后，手机和平板通过生产 HTTPS 地址访问并授权麦克风即可练习。具体设置、跨域名数据迁移及识别服务边界见 [Vercel 部署说明](docs/VERCEL.md)。
+需要 **Node.js 22.x** 和 **pnpm 11.25.0**，版本约定见 [package.json](package.json)。日常音准、模唱、编谱与简谱 OCR 功能由浏览器前端提供；Python 服务仅用于可选的五线谱识别。
 
-本地 Audiveris 服务默认只接受电脑自身的请求。手机上的 `127.0.0.1` 指向手机，无法直接使用电脑的识别服务；可以先在电脑识别，导出 JSON 后转到手机。GitHub Pages 只托管前端，不运行 Python/Audiveris。
+```sh
+git clone https://github.com/Ruoyu-Tianyi/singing-key-practice.git
+cd singing-key-practice
+pnpm install --frozen-lockfile
+pnpm dev
+```
 
-## 数据与边界
+打开开发服务器显示的地址，默认是 `http://localhost:5173`。
 
-- 麦克风声音在设备内实时分析，不录制、不上传。近期音高曲线只存于页面内存。
-- 普通曲谱导入与简谱 OCR 在本地处理；首次 OCR 会联网下载引擎/语言资源。选择五线谱服务后，曲谱文件才会发送到填写的地址。
-- 浏览器存储没有账号、云备份或跨设备同步；清理网站数据会删除本地曲谱和统计。需要保留的曲谱请先导出。
-- 当前有网页清单与图标，没有离线缓存服务；不保证离线重新打开，首次 OCR 也需要联网。
-- 布局适配不等于所有设备音频功能均已实测；Safari、蓝牙耳机与不同麦克风的延迟需实际校准。
+| 命令 | 用途 |
+| --- | --- |
+| `pnpm test` | 运行前端自动化测试 |
+| `pnpm build` | 类型检查、依赖许可证归档与生产构建，输出到 `dist/` |
+| `pnpm preview` | 本地预览生产构建 |
+| `python -m unittest discover -s server -p "test_*.py"` | 验证可选识谱服务的测试用例 |
 
-## 开源与贡献
+**部署到自己的站点：** 可将本仓库导入 Vercel，使用已有的 `vercel.json`；也可用仓库的 GitHub Actions 工作流部署到 Pages。手机和平板收音需要 HTTPS。详见 [Vercel 部署指南](docs/VERCEL.md)。
 
-原创代码使用 [MIT License](LICENSE)。可复用模块与同类应用调研见 [开源调研](docs/OPEN_SOURCE_RESEARCH.md)，依赖声明见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。Audiveris 适用其自身 AGPL-3.0 许可，未包含在前端分发中。
+<details>
+<summary><strong>技术组成与代码入口</strong></summary>
 
-欢迎提交兼容性问题、识别失败的最小曲谱样本和改进。涉及第三方歌曲或谱面时，请仅提交有权公开分享的内容；反馈问题时附浏览器/设备、文件格式与复现步骤即可。
+- **界面与音频：** TypeScript、Vite、Web Audio API、Canvas。
+- **音高与曲谱：** [Pitchy](https://github.com/ianprime0509/pitchy)、[@tonejs/midi](https://github.com/Tonejs/Midi)、JSZip。
+- **图片与 PDF：** Tesseract.js、PDF.js；五线谱可选接入独立 Audiveris 服务。
+- **测试：** Vitest、jsdom，以及可选服务的 Python 测试。真实设备覆盖情况见 [验证记录](docs/VERIFICATION.md)。
+
+| 入口 | 内容 |
+| --- | --- |
+| [`src/audio.ts`](src/audio.ts) | 麦克风分析、标准音合成与旋律调度 |
+| [`src/pitch-chart.ts`](src/pitch-chart.ts) | 音高曲线与自适应音域 |
+| [`src/score.ts`](src/score.ts) · [`src/score-composer.ts`](src/score-composer.ts) | 曲谱导入与手动编谱 |
+| [`src/microphone-calibration.ts`](src/microphone-calibration.ts) | 环境声与试唱校准 |
+| [`src/practice-history.ts`](src/practice-history.ts) | 练习记录与备份 |
+| [`server/`](server/) | 可选五线谱识别适配服务 |
+
+</details>
+
+<a id="faq"></a>
+
+## 练习前你可能想知道
+
+<details>
+<summary><strong>声音和练习数据存在哪里？</strong></summary>
+
+声音只在本机实时分析，不录制、不上传；曲谱、设置和记录保存在当前浏览器、当前域名下，没有账号或云同步。换设备或清理网站数据前，请分别导出曲谱与练习记录。
+
+首次简谱 OCR 会下载引擎和语言资源。只有主动使用五线谱识别服务时，所选曲谱才会发送到你填写的服务地址。
+
+</details>
+
+<details>
+<summary><strong>手机能用吗？能离线练习吗？</strong></summary>
+
+手机、平板和电脑均有适配布局。用 HTTPS 访问，允许麦克风，保持页面前台运行；切后台会停止收音与播放。目前不保证断网重新打开，设备与蓝牙音频的实际响应仍需试唱调整。
+
+备用入口：[Vercel 原地址](https://singing-key-practice.vercel.app/) · [GitHub Pages](https://ruoyu-tianyi.github.io/singing-key-practice/)。不同域名的数据各自独立，不会自动迁移。
+
+</details>
+
+<details>
+<summary><strong>能用来评估演唱水平吗？</strong></summary>
+
+Auralis 面向单人、单旋律练习，不进行伴奏或多人声音分离。合成标准音用于听音参考，练习反馈未经过专业考试评分标定。音准命中率应结合发声覆盖率看；连续同音的节奏判断仅作参考。
+
+</details>
+
+<details>
+<summary><strong>曲线不出现、反应慢，或突然跳高八度怎么办？</strong></summary>
+
+先检查麦克风权限与音量，再调整增益、音量门限和识别音域。显示慢可尝试“快速响应”；低音不稳定可改回均衡或稳健低音。八度确认能抑制 C3 短暂误判为 C4，关闭保护会更及时，也更容易跳动。
+
+更详细的排查步骤见 [使用指南](docs/USER_GUIDE.md#常见问题)。反馈时可在应用帮助面板查看并复制诊断信息，它不会自动发送。
+
+</details>
+
+<a id="contribute"></a>
+
+## 一起把练习体验做得更好
+
+欢迎提交能复现的问题、交互改进和测试。你可以从这些方向参与：
+
+- **真实设备反馈：** iPhone、iPad、Android、蓝牙与内置麦克风的权限、收音和中断恢复。
+- **曲谱兼容性：** 提供有权公开分享的最小样本，说明哪一处音高、休止或时值不符合预期。
+- **界面与文档：** 改善小屏操作、键盘可访问性、说明与翻译。
+
+[阅读贡献指南](CONTRIBUTING.md) · [报告问题 / 提出建议](https://github.com/Ruoyu-Tianyi/singing-key-practice/issues/new/choose) · [查看后续路线](docs/ROADMAP.md)
+
+路线图中的后续功能属于规划；已交付内容见 [更新记录](CHANGELOG.md)，测试范围见 [验证记录](docs/VERIFICATION.md)。如果 Auralis 对你有帮助，欢迎 Star 或分享给一起练唱的朋友。
+
+## 开源许可与致谢
+
+原创代码采用 [MIT License](LICENSE)。感谢 Pitchy、Tone.js MIDI、Tesseract.js、PDF.js、JSZip 和 Lucide 等开源项目；字体 Space Grotesk 使用 OFL 许可。完整声明见 [第三方依赖与许可](THIRD_PARTY_NOTICES.md)，同类项目调研见 [开源调研](docs/OPEN_SOURCE_RESEARCH.md)。
+
+Audiveris 采用其自身的 AGPL-3.0 许可，独立运行，未包含在前端分发中。
+
+<p align="center"><sub>Make a little space for your voice.</sub></p>
