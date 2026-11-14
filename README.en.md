@@ -12,7 +12,7 @@
 </p>
 
 <p align="center">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-6fe6e9?style=flat-square" alt="MIT License"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-PolyForm%20Noncommercial-6fe6e9?style=flat-square" alt="PolyForm Noncommercial License"></a>
   <a href="https://github.com/Ruoyu-Tianyi/singing-key-practice/actions/workflows/pages.yml"><img src="https://github.com/Ruoyu-Tianyi/singing-key-practice/actions/workflows/pages.yml/badge.svg?branch=main" alt="Tests, build, and Pages deployment status"></a>
   <a href="CONTRIBUTING.md"><img src="https://img.shields.io/badge/PRs-welcome-a79aff?style=flat-square" alt="Contributions welcome"></a>
 </p>
@@ -209,7 +209,7 @@ Future roadmap items are plans, not released features. See the [changelog](CHANG
 
 ## License and acknowledgments
 
-Original code is available under the [MIT License](LICENSE). Thanks to Pitchy, Tone.js MIDI, Tesseract.js, PDF.js, JSZip, Lucide, and their contributors. The Space Grotesk font uses the OFL. See [third-party notices](THIRD_PARTY_NOTICES.md) for full attribution and [open-source research](docs/OPEN_SOURCE_RESEARCH.md) for related projects.
+Original code is licensed under the [PolyForm Noncommercial License 1.0.0](LICENSE): free for personal, research and other noncommercial use; commercial use requires prior written permission from the author. Thanks to Pitchy, Tone.js MIDI, Tesseract.js, PDF.js, JSZip, Lucide, and their contributors. The Space Grotesk font uses the OFL. See [third-party notices](THIRD_PARTY_NOTICES.md) for full attribution and [open-source research](docs/OPEN_SOURCE_RESEARCH.md) for related projects.
 
 Audiveris uses its own AGPL-3.0 license, runs independently, and is not included in the frontend distribution.
 

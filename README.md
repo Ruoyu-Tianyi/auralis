@@ -12,7 +12,7 @@
 </p>
 
 <p align="center">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-6fe6e9?style=flat-square" alt="MIT License"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-PolyForm%20Noncommercial-6fe6e9?style=flat-square" alt="PolyForm Noncommercial License"></a>
   <a href="https://github.com/Ruoyu-Tianyi/singing-key-practice/actions/workflows/pages.yml"><img src="https://github.com/Ruoyu-Tianyi/singing-key-practice/actions/workflows/pages.yml/badge.svg?branch=main" alt="测试、构建与 Pages 部署状态"></a>
   <a href="CONTRIBUTING.md"><img src="https://img.shields.io/badge/PRs-welcome-a79aff?style=flat-square" alt="欢迎贡献"></a>
 </p>
@@ -209,7 +209,7 @@ Auralis 面向单人、单旋律练习，不进行伴奏或多人声音分离。
 
 ## 开源许可与致谢
 
-原创代码采用 [MIT License](LICENSE)。感谢 Pitchy、Tone.js MIDI、Tesseract.js、PDF.js、JSZip 和 Lucide 等开源项目；字体 Space Grotesk 使用 OFL 许可。完整声明见 [第三方依赖与许可](THIRD_PARTY_NOTICES.md)，同类项目调研见 [开源调研](docs/OPEN_SOURCE_RESEARCH.md)。
+原创代码采用 [PolyForm Noncommercial License 1.0.0](LICENSE)：允许个人学习、研究等非商业用途，商业使用须事先获得作者书面许可。感谢 Pitchy、Tone.js MIDI、Tesseract.js、PDF.js、JSZip 和 Lucide 等开源项目；字体 Space Grotesk 使用 OFL 许可。完整声明见 [第三方依赖与许可](THIRD_PARTY_NOTICES.md)，同类项目调研见 [开源调研](docs/OPEN_SOURCE_RESEARCH.md)。
 
 Audiveris 采用其自身的 AGPL-3.0 许可，独立运行，未包含在前端分发中。
 

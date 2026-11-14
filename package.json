@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "description": "Auralis · An open-source vocal pitch and rhythm practice studio for the browser",
-  "license": "MIT",
+  "license": "PolyForm-Noncommercial-1.0.0",
   "engines": {
     "node": "22.x"
   },
