@@ -8,7 +8,7 @@
 
 <p align="center">
   <strong>听一个音，唱一段旋律，看见自己的音准。</strong><br>
-  开源的浏览器音准与节奏练习室 · Vocal Practice Studio
+  源码公开的浏览器音准与节奏练习室 · Vocal Practice Studio
 </p>
 
 <p align="center">
@@ -207,7 +207,7 @@ Auralis 面向单人、单旋律练习，不进行伴奏或多人声音分离。
 
 路线图中的后续功能属于规划；已交付内容见 [更新记录](CHANGELOG.md)，测试范围见 [验证记录](docs/VERIFICATION.md)。如果 Auralis 对你有帮助，欢迎 Star 或分享给一起练唱的朋友。
 
-## 开源许可与致谢
+## 许可与致谢
 
 原创代码采用 [PolyForm Noncommercial License 1.0.0](LICENSE)：允许个人学习、研究等非商业用途，商业使用须事先获得作者书面许可。感谢 Pitchy、Tone.js MIDI、Tesseract.js、PDF.js、JSZip 和 Lucide 等开源项目；字体 Space Grotesk 使用 OFL 许可。完整声明见 [第三方依赖与许可](THIRD_PARTY_NOTICES.md)，同类项目调研见 [开源调研](docs/OPEN_SOURCE_RESEARCH.md)。
 

@@ -8,7 +8,7 @@
 
 <p align="center">
   <strong>Hear a note. Sing a phrase. See your pitch.</strong><br>
-  An open-source vocal pitch and rhythm practice studio for your browser.
+  A source-available vocal pitch and rhythm practice studio for your browser.
 </p>
 
 <p align="center">

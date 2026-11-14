@@ -3,7 +3,7 @@
   "version": "0.3.0",
   "private": true,
   "type": "module",
-  "description": "Auralis · An open-source vocal pitch and rhythm practice studio for the browser",
+  "description": "Auralis · A source-available vocal pitch and rhythm practice studio for the browser",
   "license": "PolyForm-Noncommercial-1.0.0",
   "engines": {
     "node": "22.x"

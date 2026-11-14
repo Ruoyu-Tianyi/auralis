@@ -253,7 +253,7 @@ app.innerHTML = `
     <button class="nav-item" data-view="songs" aria-label="曲谱练习">${i("book-open")}<span>曲谱练习<small>Melody practice</small></span><span class="nav-index" aria-hidden="true">03</span></button>
   </nav>
   <div class="sidebar-note"><div class="sidebar-orbit" aria-hidden="true"><span></span><span></span><span></span><b>♪</b></div><strong>Every voice<br>has its own <em>orbit.</em></strong><p>听见自己，靠近每一个音。</p></div>
-  <div class="sidebar-bottom"><button data-action="settings">${i("settings-2")}<span>练习设置</span></button><button data-action="help">${i("circle-help")}<span>使用指南</span>${i("arrow-up-right")}</button><div class="open-source"><span></span> ON-DEVICE AUDIO <small>开源 · 本地处理</small></div></div>
+  <div class="sidebar-bottom"><button data-action="settings">${i("settings-2")}<span>练习设置</span></button><button data-action="help">${i("circle-help")}<span>使用指南</span>${i("arrow-up-right")}</button><div class="open-source"><span></span> ON-DEVICE AUDIO <small>源码公开 · 本地处理</small></div></div>
 </aside>
 <main>
   <header class="topbar"><span><span class="studio-label">STUDIO</span><span class="slash">/</span><span id="breadcrumb">实时音准仪</span></span><span class="privacy">${i("shield-check")}声音只属于你 · 仅在本机分析</span><button class="help-icon mobile-import" data-action="import" aria-label="导入曲谱">${i("upload")}</button><button class="help-icon" data-action="settings" aria-label="练习设置">${i("settings-2")}</button><button class="help-icon" data-action="help" aria-label="使用指南">${i("circle-help")}</button></header>
@@ -279,7 +279,7 @@ app.innerHTML = `
         <section class="practice-guide"><div class="guide-icon">${i("headphones")}</div><h3>给自己 5 分钟</h3><p>从一个舒服的音开始，<br>听一听，唱一唱，再靠近一点。</p><div class="guide-steps"><span><b>1</b>播放标准音，仔细聆听</span><span><b>2</b>用「啊」或「呜」轻声模唱</span><span><b>3</b>观察曲线，慢慢调整音高</span></div><div class="practice-stat"><span>今日已练习</span><strong id="today-time">0 <small>分钟</small></strong></div></section>
       </aside>
     </div>
-    <footer><a href="https://github.com/Ruoyu-Tianyi/singing-key-practice" target="_blank" rel="noopener noreferrer">auralis <span class="footer-dot">/</span> OPEN SOURCE VOCAL STUDIO ${i("arrow-up-right")}</a><span>Make a little space for your voice. <span class="footer-heart">✧</span></span></footer>
+    <footer><a href="https://github.com/Ruoyu-Tianyi/singing-key-practice" target="_blank" rel="noopener noreferrer">auralis <span class="footer-dot">/</span> SOURCE-AVAILABLE VOCAL STUDIO ${i("arrow-up-right")}</a><span>Make a little space for your voice. <span class="footer-heart">✧</span></span></footer>
   </div>
 </main>
 <div id="toast" class="toast" role="status" hidden></div>
