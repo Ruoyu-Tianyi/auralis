@@ -1,3 +1,4 @@
+import { t } from "./i18n";
 import { PitchDetector } from "pitchy";
 import { PitchStability } from "./pitch-stability";
 import {
@@ -167,25 +168,25 @@ function microphoneError(error: unknown): Error {
       : "";
   if (name === "NotAllowedError" || name === "PermissionDeniedError") {
     return new Error(
-      "无法访问麦克风：请允许此网站使用麦克风，并确认系统隐私设置已授权。",
+      t("无法访问麦克风：请允许此网站使用麦克风，并确认系统隐私设置已授权。"),
     );
   }
   if (name === "NotFoundError" || name === "DevicesNotFoundError") {
-    return new Error("没有找到麦克风。请连接麦克风后重试。");
+    return new Error(t("没有找到麦克风。请连接麦克风后重试。"));
   }
   if (name === "NotReadableError" || name === "TrackStartError") {
     return new Error(
-      "无法读取麦克风。请检查设备连接，或关闭正在占用它的应用后重试。",
+      t("无法读取麦克风。请检查设备连接，或关闭正在占用它的应用后重试。"),
     );
   }
   if (name === "SecurityError") {
     return new Error(
-      "浏览器阻止了麦克风访问。请通过 HTTPS 或本机 localhost 打开网页。",
+      t("浏览器阻止了麦克风访问。请通过 HTTPS 或本机 localhost 打开网页。"),
     );
   }
   return error instanceof Error
     ? error
-    : new Error("麦克风启动失败，请检查设备和浏览器权限后重试。");
+    : new Error(t("麦克风启动失败，请检查设备和浏览器权限后重试。"));
 }
 
 export class AudioEngine {
@@ -345,9 +346,9 @@ export class AudioEngine {
   }
 
   private async getContext(): Promise<AudioContext> {
-    if (this.destroyed) throw new Error("音频已关闭，请刷新页面后重试。");
+    if (this.destroyed) throw new Error(t("音频已关闭，请刷新页面后重试。"));
     if (typeof window === "undefined")
-      throw new Error("音频功能需要在浏览器中使用。");
+      throw new Error(t("音频功能需要在浏览器中使用。"));
     if (!this.context || this.context.state === "closed") {
       if (this.context) this.context.onstatechange = null;
       const AudioContextConstructor =
@@ -355,7 +356,7 @@ export class AudioEngine {
         (window as Window & { webkitAudioContext?: typeof AudioContext })
           .webkitAudioContext;
       if (!AudioContextConstructor)
-        throw new Error("当前浏览器不支持网页音频，请使用较新的浏览器。");
+        throw new Error(t("当前浏览器不支持网页音频，请使用较新的浏览器。"));
       this.context = new AudioContextConstructor({
         latencyHint: "interactive",
       });
@@ -366,7 +367,7 @@ export class AudioEngine {
           createdContext.state !== "running"
         ) {
           this.interrupt(
-            "声音被系统中断。请返回页面，点击麦克风或播放按钮重新开始。",
+            t("声音被系统中断。请返回页面，点击麦克风或播放按钮重新开始。"),
           );
         }
       };
@@ -383,12 +384,16 @@ export class AudioEngine {
       try {
         await context.resume();
       } catch {
-        throw new Error("无法启动声音。请点击页面中的播放或麦克风按钮后重试。");
+        throw new Error(
+          t("无法启动声音。请点击页面中的播放或麦克风按钮后重试。"),
+        );
       }
     }
-    if (this.destroyed) throw new Error("音频已关闭，请刷新页面后重试。");
+    if (this.destroyed) throw new Error(t("音频已关闭，请刷新页面后重试。"));
     if (context.state !== "running") {
-      throw new Error("声音尚未启动。请点击页面中的播放或麦克风按钮后重试。");
+      throw new Error(
+        t("声音尚未启动。请点击页面中的播放或麦克风按钮后重试。"),
+      );
     }
     return context;
   }
@@ -417,7 +422,9 @@ export class AudioEngine {
       !navigator.mediaDevices?.getUserMedia
     ) {
       throw new Error(
-        "当前页面无法使用麦克风。请通过 HTTPS 或本机 localhost 打开，并使用较新的浏览器。",
+        t(
+          "当前页面无法使用麦克风。请通过 HTTPS 或本机 localhost 打开，并使用较新的浏览器。",
+        ),
       );
     }
     let pendingStream: MediaStream | null = null;
@@ -443,22 +450,24 @@ export class AudioEngine {
         !tracks.length ||
         tracks.some((track) => track.readyState === "ended")
       ) {
-        throw new Error("麦克风连接已断开。请检查设备后重新开启麦克风。");
+        throw new Error(t("麦克风连接已断开。请检查设备后重新开启麦克风。"));
       }
       if (context.state !== "running") {
-        throw new Error("声音被系统中断。请返回页面，点击麦克风按钮重新开始。");
+        throw new Error(
+          t("声音被系统中断。请返回页面，点击麦克风按钮重新开始。"),
+        );
       }
       this.stream = pendingStream;
       for (const track of tracks) {
         track.onended = () => {
           if (generation === this.microphoneGeneration) {
-            this.interrupt("麦克风连接已断开。请检查设备后重新开启麦克风。");
+            this.interrupt(t("麦克风连接已断开。请检查设备后重新开启麦克风。"));
           }
         };
         track.onmute = () => {
           if (generation === this.microphoneGeneration) {
             this.interrupt(
-              "麦克风收音被系统暂停。请检查设备后重新开启麦克风。",
+              t("麦克风收音被系统暂停。请检查设备后重新开启麦克风。"),
             );
           }
         };
@@ -478,7 +487,7 @@ export class AudioEngine {
         if (generation !== this.microphoneGeneration || this.destroyed) return;
         if (context.state !== "running") {
           this.interrupt(
-            "声音被系统中断。请返回页面，点击麦克风或播放按钮重新开始。",
+            t("声音被系统中断。请返回页面，点击麦克风或播放按钮重新开始。"),
           );
           return;
         }
@@ -547,7 +556,7 @@ export class AudioEngine {
     this.stopPlayback();
     const generation = this.playbackGeneration;
     if (!Number.isFinite(midi) || !Number.isFinite(duration) || duration <= 0) {
-      throw new Error("音高和播放时长必须是有效数值。");
+      throw new Error(t("音高和播放时长必须是有效数值。"));
     }
     const context = await this.getContext();
     if (generation !== this.playbackGeneration || this.destroyed) return;
@@ -590,7 +599,7 @@ export class AudioEngine {
           (note.midi !== null && !Number.isFinite(note.midi)),
       )
     )
-      throw new Error("曲谱包含无效音符、时值或速度。");
+      throw new Error(t("曲谱包含无效音符、时值或速度。"));
     const context = await this.getContext();
     if (generation !== this.playbackGeneration || this.destroyed) return;
     this.sequenceActive = true;
@@ -644,7 +653,7 @@ export class AudioEngine {
       if (generation !== this.playbackGeneration || this.destroyed) return;
       if (context.state !== "running") {
         this.interrupt(
-          "声音被系统中断。请返回页面，点击麦克风或播放按钮重新开始。",
+          t("声音被系统中断。请返回页面，点击麦克风或播放按钮重新开始。"),
         );
         return;
       }

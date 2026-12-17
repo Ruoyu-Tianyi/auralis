@@ -1,3 +1,4 @@
+import { t } from "./i18n";
 import type { MicrophoneSettings } from "./microphone-settings";
 
 export interface CalibrationSample {
@@ -125,13 +126,13 @@ export function recommendMicrophoneSettings(
   if (validNoise.length < MIN_NOISE_FRAMES) {
     return failure(
       "insufficient_noise",
-      "有效的环境噪声样本不足，请保持安静并重新测量。",
+      t("有效的环境噪声样本不足，请保持安静并重新测量。"),
     );
   }
   if (validVoice.length < MIN_VOICE_FRAMES) {
     return failure(
       "insufficient_voice",
-      "有效的试唱样本不足，请持续轻唱一个音后重新测量。",
+      t("有效的试唱样本不足，请持续轻唱一个音后重新测量。"),
     );
   }
   if (
@@ -140,7 +141,7 @@ export function recommendMicrophoneSettings(
   ) {
     return failure(
       "invalid_samples",
-      "输入数据不完整或超出有效范围，请检查麦克风连接后重新校准。",
+      t("输入数据不完整或超出有效范围，请检查麦克风连接后重新校准。"),
     );
   }
   const noise = validNoise
@@ -150,7 +151,7 @@ export function recommendMicrophoneSettings(
   if (quantile(noise, 0.9) > Math.max(0.003, quantile(noise, 0.25) * 6)) {
     return failure(
       "unstable_noise",
-      "环境噪声变化较大，请避开说话声或突发声音，在较安静的环境重新测量。",
+      t("环境噪声变化较大，请避开说话声或突发声音，在较安静的环境重新测量。"),
     );
   }
   const voice = stableVoiceAmplitudes(voiceSamples);
@@ -163,7 +164,9 @@ export function recommendMicrophoneSettings(
   ) {
     return failure(
       "unstable_voice",
-      "没有采集到足够稳定的试唱声音，请用舒适音高持续轻唱一个音，并检查识别音域后重试。",
+      t(
+        "没有采集到足够稳定的试唱声音，请用舒适音高持续轻唱一个音，并检查识别音域后重试。",
+      ),
     );
   }
   const voiceRms = quantile(voice, 0.25);
@@ -171,7 +174,9 @@ export function recommendMicrophoneSettings(
   if (separationRatio < MIN_SEPARATION_RATIO) {
     return failure(
       "poor_separation",
-      "试唱声音与环境噪声过于接近，无法同时保留轻声并隔离噪声。请减小背景噪声、靠近麦克风后重试。",
+      t(
+        "试唱声音与环境噪声过于接近，无法同时保留轻声并隔离噪声。请减小背景噪声、靠近麦克风后重试。",
+      ),
     );
   }
 
@@ -202,12 +207,16 @@ export function recommendMicrophoneSettings(
     if (voiceRms * 4 < 0.001) {
       return failure(
         "no_safe_settings",
-        "试唱声音过轻，最高增益仍无法达到最小门限。请靠近麦克风或检查设备输入音量后重试。",
+        t(
+          "试唱声音过轻，最高增益仍无法达到最小门限。请靠近麦克风或检查设备输入音量后重试。",
+        ),
       );
     }
     return failure(
       "no_safe_settings",
-      "当前增益和门限的可调范围内没有安全组合，请减小环境噪声或调整麦克风距离后重新校准。",
+      t(
+        "当前增益和门限的可调范围内没有安全组合，请减小环境噪声或调整麦克风距离后重新校准。",
+      ),
     );
   }
   return {

@@ -1,4 +1,4 @@
-/** Completed song practices only; audio and raw pitch frames are never retained. */
+import { t } from "./i18n";
 export interface PracticeRecord {
   id: string;
   completedAt: string;
@@ -133,7 +133,7 @@ export function normalizePracticeRecord(value: unknown): PracticeRecord | null {
 
 export function createPracticeRecord(input: PracticeRecord): PracticeRecord {
   const record = normalizePracticeRecord(input);
-  if (!record) throw new Error("练习记录的数据不完整或超出有效范围。");
+  if (!record) throw new Error(t("练习记录的数据不完整或超出有效范围。"));
   return record;
 }
 
@@ -190,13 +190,13 @@ export function addPracticeRecord(
 /** A strict import is all-or-nothing; corrupted backups never silently lose rows. */
 export function importPracticeHistory(json: string): PracticeRecord[] {
   if (new TextEncoder().encode(json).byteLength > MAX_BACKUP_BYTES) {
-    throw new Error("练习记录文件过大，请选择 Auralis 导出的记录备份。");
+    throw new Error(t("练习记录文件过大，请选择 Auralis 导出的记录备份。"));
   }
   let value: unknown;
   try {
     value = JSON.parse(json);
   } catch {
-    throw new Error("无法读取练习记录，请选择有效的 JSON 备份。");
+    throw new Error(t("无法读取练习记录，请选择有效的 JSON 备份。"));
   }
   if (
     !object(value) ||
@@ -205,14 +205,14 @@ export function importPracticeHistory(json: string): PracticeRecord[] {
     !Array.isArray(value.records) ||
     value.records.length > MAX_PRACTICE_RECORDS
   ) {
-    throw new Error("这不是支持的 Auralis 练习记录备份。");
+    throw new Error(t("这不是支持的 Auralis 练习记录备份。"));
   }
   const records = value.records.map(normalizePracticeRecord);
   if (
     records.some((row) => row === null) ||
     new Set(records.map((row) => row?.id)).size !== records.length
   ) {
-    throw new Error("备份包含无效或重复的练习记录，未导入任何记录。");
+    throw new Error(t("备份包含无效或重复的练习记录，未导入任何记录。"));
   }
   return normalizePracticeHistory(records);
 }
@@ -240,7 +240,7 @@ export function summarizePracticeHistory(
   records: readonly PracticeRecord[],
   now: Date,
 ): PracticeSummary {
-  if (!Number.isFinite(now.getTime())) throw new Error("统计日期无效。");
+  if (!Number.isFinite(now.getTime())) throw new Error(t("统计日期无效。"));
   const days: PracticeDay[] = Array.from({ length: 7 }, (_, index) => {
     const date = new Date(now);
     date.setHours(0, 0, 0, 0);

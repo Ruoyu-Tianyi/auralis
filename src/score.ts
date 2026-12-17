@@ -1,4 +1,4 @@
-/** Score beats always mean quarter-note beats; pitches are sounding MIDI notes. */
+import { t, translateServiceError } from "./i18n";
 export interface ScoreNote {
   midi: number | null;
   beats: number;
@@ -22,11 +22,11 @@ const degree = [0, 0, 2, 4, 5, 7, 9, 11];
 const id = () =>
   `score-${globalThis.crypto?.randomUUID?.() ?? Date.now().toString(36)}`;
 const cleanTitle = (value: string) =>
-  value.replace(/\.[^.]+$/, "").slice(0, 120) || "导入曲谱";
+  value.replace(/\.[^.]+$/, "").slice(0, 120) || t("导入曲谱");
 
 export function parseJianpu(
   text: string,
-  title = "我的简谱",
+  title = t("我的简谱"),
   bpm = 80,
 ): PracticeScore {
   const notes: ScoreNote[] = [];
@@ -94,12 +94,14 @@ export function parseJianpu(
         extension.length;
       notes.push({ midi, beats });
       if (notes.length > MAX_NOTES)
-        throw new Error("曲谱音符太多，请分段导入（最多 10,000 个）。");
+        throw new Error(t("曲谱音符太多，请分段导入（最多 10,000 个）。"));
     }
   }
   if (!notes.length)
     throw new Error(
-      "没有识别到简谱音符。请使用 1–7、0（休止）、单引号（高八度）、逗号（低八度）、_（半拍）和 -（延长一拍）。",
+      t(
+        "没有识别到简谱音符。请使用 1–7、0（休止）、单引号（高八度）、逗号（低八度）、_（半拍）和 -（延长一拍）。",
+      ),
     );
   return validateScore({
     id: id(),
@@ -107,7 +109,7 @@ export function parseJianpu(
     bpm: parsedBpm,
     timeSignature,
     notes,
-    source: "手动简谱 · 默认中央 C 为 1，可使用 1=D 指定调号",
+    source: t("手动简谱 · 默认中央 C 为 1，可使用 1=D 指定调号"),
   });
 }
 
@@ -115,42 +117,42 @@ export const builtinScores: PracticeScore[] = [
   {
     ...parseJianpu(
       "1 1 5 5 | 6 6 5- | 4 4 3 3 | 2 2 1- |\n5 5 4 4 | 3 3 2- | 5 5 4 4 | 3 3 2- |\n1 1 5 5 | 6 6 5- | 4 4 3 3 | 2 2 1-",
-      "小星星",
+      t("小星星"),
       84,
     ),
     id: "twinkle",
-    source: "公版旋律 · Ah! vous dirai-je, maman（18 世纪）",
+    source: t("公版旋律 · Ah! vous dirai-je, maman（18 世纪）"),
   },
   {
     ...parseJianpu(
       "3 3 4 5 | 5 4 3 2 | 1 1 2 3 | 3. 2_ 2- |\n3 3 4 5 | 5 4 3 2 | 1 1 2 3 | 2. 1_ 1- |\n2 2 3 1 | 2 3_ 4_ 3 1 | 2 3_ 4_ 3 2 | 1 2 5,- |\n3 3 4 5 | 5 4 3 2 | 1 1 2 3 | 2. 1_ 1-",
-      "欢乐颂",
+      t("欢乐颂"),
       96,
     ),
     id: "ode",
-    source: "公版旋律 · 贝多芬《第九交响曲》主题（1824）",
+    source: t("公版旋律 · 贝多芬《第九交响曲》主题（1824）"),
   },
   {
     ...parseJianpu(
       "1 2 3 4 | 5 6 7 1' | 1' 7 6 5 | 4 3 2 1-",
-      "C 大调音阶",
+      t("C 大调音阶"),
       80,
     ),
     id: "scale",
-    source: "C 大调上行 / 下行音阶",
+    source: t("C 大调上行 / 下行音阶"),
   },
 ];
 
 export function validateScore(value: unknown): PracticeScore {
   if (!value || typeof value !== "object")
-    throw new Error("曲谱数据格式不正确。");
+    throw new Error(t("曲谱数据格式不正确。"));
   const data = value as Partial<PracticeScore>;
   if (
     !Array.isArray(data.notes) ||
     !data.notes.length ||
     data.notes.length > MAX_NOTES
   )
-    throw new Error("曲谱应包含 1–10,000 个音符。");
+    throw new Error(t("曲谱应包含 1–10,000 个音符。"));
   const notes = data.notes.map((note): ScoreNote => {
     if (
       !note ||
@@ -161,7 +163,7 @@ export function validateScore(value: unknown): PracticeScore {
       note.beats <= 0 ||
       note.beats > 256
     )
-      throw new Error("音符的音高或时值不正确。");
+      throw new Error(t("音符的音高或时值不正确。"));
     return {
       midi: note.midi,
       beats: note.beats,
@@ -172,10 +174,10 @@ export function validateScore(value: unknown): PracticeScore {
   });
   const parsedBpm = data.bpm ?? 80;
   if (!Number.isFinite(parsedBpm) || parsedBpm < 20 || parsedBpm > 300)
-    throw new Error("速度应在 20–300 BPM 之间。");
+    throw new Error(t("速度应在 20–300 BPM 之间。"));
   const timeSignature = data.timeSignature ?? "4/4";
   if (!/^\d{1,2}\/(?:2|4|8|16)$/.test(timeSignature))
-    throw new Error("拍号格式不正确，例如 4/4 或 6/8。");
+    throw new Error(t("拍号格式不正确，例如 4/4 或 6/8。"));
   const scoreId =
     typeof data.id === "string" ? data.id.trim().slice(0, 100).trim() : "";
   const title =
@@ -184,7 +186,7 @@ export function validateScore(value: unknown): PracticeScore {
       : "";
   return {
     id: scoreId || id(),
-    title: title || "导入曲谱",
+    title: title || t("导入曲谱"),
     bpm: parsedBpm,
     timeSignature,
     notes,
@@ -199,12 +201,12 @@ export function validateScore(value: unknown): PracticeScore {
 
 function xmlDocument(xml: string): Document {
   if (xml.length > MAX_XML_BYTES)
-    throw new Error("解压后的曲谱过大，请分段导入。");
+    throw new Error(t("解压后的曲谱过大，请分段导入。"));
   if (/<!ENTITY|<!DOCTYPE[^>]*\[/i.test(xml))
-    throw new Error("不支持包含自定义实体的 XML。");
+    throw new Error(t("不支持包含自定义实体的 XML。"));
   const document = new DOMParser().parseFromString(xml, "application/xml");
   if (document.querySelector("parsererror"))
-    throw new Error("MusicXML 格式有误，无法读取。");
+    throw new Error(t("MusicXML 格式有误，无法读取。"));
   return document;
 }
 const child = (el: Element, tag: string) =>
@@ -217,12 +219,12 @@ const numeric = (value: string | undefined, fallback: number) =>
 /** Import first pitched part and its first voice, avoiding accompaniment chords. */
 export function parseMusicXml(
   xml: string,
-  fallbackTitle = "导入曲谱",
+  fallbackTitle = t("导入曲谱"),
 ): PracticeScore {
   const document = xmlDocument(xml);
   if (document.documentElement.localName !== "score-partwise")
     throw new Error(
-      "目前支持 score-partwise MusicXML，请在制谱软件中另存为此格式。",
+      t("目前支持 score-partwise MusicXML，请在制谱软件中另存为此格式。"),
     );
   const parts = [...document.documentElement.children].filter(
     (el) => el.localName === "part",
@@ -230,7 +232,7 @@ export function parseMusicXml(
   const part = parts.find((item) =>
     [...item.getElementsByTagName("note")].some((note) => child(note, "pitch")),
   );
-  if (!part) throw new Error("此 MusicXML 没有可练习的旋律音符。");
+  if (!part) throw new Error(t("此 MusicXML 没有可练习的旋律音符。"));
   const firstPitched = [...part.getElementsByTagName("note")].find((note) =>
     child(note, "pitch"),
   )!;
@@ -261,7 +263,7 @@ export function parseMusicXml(
       if (el.localName === "attributes") {
         divisions = numeric(txt(el, "divisions"), divisions);
         if (!Number.isFinite(divisions) || divisions <= 0)
-          throw new Error("MusicXML 的 divisions 时值无效。");
+          throw new Error(t("MusicXML 的 divisions 时值无效。"));
         const time = child(el, "time");
         if (time && txt(time, "beats") && txt(time, "beat-type"))
           timeSignature = `${txt(time, "beats")}/${txt(time, "beat-type")}`;
@@ -275,7 +277,7 @@ export function parseMusicXml(
         const tempo = Number(sound?.getAttribute("tempo"));
         if (tempo > 0 && measureStart === 0) bpm = tempo;
         else if (tempo > 0 && Math.abs(tempo - bpm) > 0.1)
-          warnings.add("含速度变化；练习使用统一速度");
+          warnings.add(t("含速度变化；练习使用统一速度"));
         if (!sound && measureStart === 0) {
           const perMinute = el.querySelector(
             "metronome > per-minute",
@@ -300,7 +302,7 @@ export function parseMusicXml(
         maxCursor = Math.max(maxCursor, cursor);
       } else if (el.localName === "note") {
         if (child(el, "grace")) {
-          warnings.add("已略过装饰音");
+          warnings.add(t("已略过装饰音"));
           continue;
         }
         const duration = numeric(txt(el, "duration"), 0) / divisions;
@@ -356,7 +358,7 @@ export function parseMusicXml(
         tieOpen = false;
       }
       if (event.at < melodyEnd - 0.0001) {
-        warnings.add("重叠声部已简化为单旋律");
+        warnings.add(t("重叠声部已简化为单旋律"));
         continue;
       }
       const last = notes.at(-1);
@@ -366,12 +368,12 @@ export function parseMusicXml(
       tieOpen = event.tieStart;
       melodyEnd = event.at + event.note.beats;
       if (notes.length > MAX_NOTES)
-        throw new Error("曲谱音符太多，请分段导入。");
+        throw new Error(t("曲谱音符太多，请分段导入。"));
     }
     measureStart = Math.max(maxCursor, melodyEnd);
   }
   if (part.querySelector("repeat, ending"))
-    warnings.add("反复记号按谱面顺序单次读取");
+    warnings.add(t("反复记号按谱面顺序单次读取"));
   const title =
     document.querySelector("work-title")?.textContent ||
     document.querySelector("movement-title")?.textContent ||
@@ -382,7 +384,11 @@ export function parseMusicXml(
     bpm,
     timeSignature,
     notes,
-    source: `MusicXML · 首个旋律声部 / voice ${selectedVoice}${warnings.size ? `；${[...warnings].join("；")}` : ""}`,
+    source: t(
+      "MusicXML · 首个旋律声部 / voice {0}{1}",
+      selectedVoice,
+      warnings.size ? t("；{0}", [...warnings].join(t("；"))) : "",
+    ),
   });
 }
 
@@ -390,14 +396,14 @@ async function extractMxl(data: ArrayBuffer): Promise<string> {
   const { default: JSZip } = await import("jszip");
   const zip = await JSZip.loadAsync(data);
   const entries = Object.values(zip.files);
-  if (entries.length > 250) throw new Error("压缩曲谱包含过多文件。");
+  if (entries.length > 250) throw new Error(t("压缩曲谱包含过多文件。"));
   const safeRead = async (entry: (typeof entries)[number]) => {
     // JSZip exposes uncompressed size before decompression. Check both sides.
     const size = (entry as unknown as { _data?: { uncompressedSize?: number } })
       ._data?.uncompressedSize;
-    if (size && size > MAX_XML_BYTES) throw new Error("解压后的曲谱过大。");
+    if (size && size > MAX_XML_BYTES) throw new Error(t("解压后的曲谱过大。"));
     const result = await entry.async("string");
-    if (result.length > MAX_XML_BYTES) throw new Error("解压后的曲谱过大。");
+    if (result.length > MAX_XML_BYTES) throw new Error(t("解压后的曲谱过大。"));
     return result;
   };
   let rootPath: string | null = null;
@@ -412,7 +418,7 @@ async function extractMxl(data: ArrayBuffer): Promise<string> {
     rootPath?.startsWith("/") ||
     rootPath?.includes("\\")
   )
-    throw new Error("MXL 曲谱路径不安全。");
+    throw new Error(t("MXL 曲谱路径不安全。"));
   const entry = rootPath
     ? zip.file(rootPath)
     : entries.find(
@@ -421,7 +427,7 @@ async function extractMxl(data: ArrayBuffer): Promise<string> {
           !item.name.startsWith("META-INF/") &&
           /\.(musicxml|xml)$/i.test(item.name),
       );
-  if (!entry) throw new Error("MXL 中没有找到 MusicXML 曲谱。");
+  if (!entry) throw new Error(t("MXL 中没有找到 MusicXML 曲谱。"));
   return safeRead(entry);
 }
 
@@ -434,7 +440,7 @@ async function parseMidi(
   const track = midi.tracks.find(
     (item) => item.notes.length && !item.instrument.percussion,
   );
-  if (!track) throw new Error("MIDI 中没有旋律轨道。");
+  if (!track) throw new Error(t("MIDI 中没有旋律轨道。"));
   const ppq = midi.header.ppq;
   const notes: ScoreNote[] = [];
   let end = 0,
@@ -453,7 +459,7 @@ async function parseMidi(
     if (at > end + 0.0001) notes.push({ midi: null, beats: at - end });
     notes.push({ midi: note.midi, beats });
     end = at + beats;
-    if (notes.length > MAX_NOTES) throw new Error("MIDI 太长，请分段导入。");
+    if (notes.length > MAX_NOTES) throw new Error(t("MIDI 太长，请分段导入。"));
   }
   const signature = midi.header.timeSignatures[0]?.timeSignature;
   return validateScore({
@@ -462,7 +468,11 @@ async function parseMidi(
     bpm: midi.header.tempos[0]?.bpm ?? 80,
     timeSignature: signature ? signature.join("/") : "4/4",
     notes,
-    source: `MIDI · 首个非打击乐轨道${simplified ? "；和弦 / 重叠音已简化" : ""}${midi.header.tempos.length > 1 ? "；速度变化按首个速度练习" : ""}`,
+    source: t(
+      "MIDI · 首个非打击乐轨道{0}{1}",
+      simplified ? t("；和弦 / 重叠音已简化") : "",
+      midi.header.tempos.length > 1 ? t("；速度变化按首个速度练习") : "",
+    ),
   });
 }
 
@@ -470,12 +480,14 @@ async function ocrNumberedScore(
   file: File,
   onProgress: (message: string) => void,
 ): Promise<PracticeScore> {
-  onProgress("正在加载本地文字识别引擎（首次使用需要下载识别资源）…");
+  onProgress(t("正在加载本地文字识别引擎（首次使用需要下载识别资源）…"));
   const { createWorker } = await import("tesseract.js");
   const worker = await createWorker("eng", 1, {
     logger: (message) => {
       if (message.status === "recognizing text")
-        onProgress(`正在识别简谱文字… ${Math.round(message.progress * 100)}%`);
+        onProgress(
+          t("正在识别简谱文字… {0}%", Math.round(message.progress * 100)),
+        );
     },
   });
   let text = "",
@@ -485,18 +497,19 @@ async function ocrNumberedScore(
     // Do not whitelist digits: doing so can turn lyrics and headings into false notes.
     if (/\.pdf$/i.test(file.name) || file.type === "application/pdf") {
       const pdfjs = await import("pdfjs-dist");
-      const { default: workerSrc } = await import(
-        "pdfjs-dist/build/pdf.worker.min.mjs?url"
-      );
+      const { default: workerSrc } =
+        await import("pdfjs-dist/build/pdf.worker.min.mjs?url");
       pdfjs.GlobalWorkerOptions.workerSrc = workerSrc;
       const pdf = await pdfjs.getDocument({
         data: new Uint8Array(await file.arrayBuffer()),
       }).promise;
       try {
         if (pdf.numPages > 10)
-          throw new Error("本地 OCR 每次最多识别 10 页，请先拆分 PDF。");
+          throw new Error(t("本地 OCR 每次最多识别 10 页，请先拆分 PDF。"));
         for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber++) {
-          onProgress(`正在读取 PDF 第 ${pageNumber} / ${pdf.numPages} 页…`);
+          onProgress(
+            t("正在读取 PDF 第 {0} / {1} 页…", pageNumber, pdf.numPages),
+          );
           const page = await pdf.getPage(pageNumber);
           const base = page.getViewport({ scale: 1 });
           const viewport = page.getViewport({
@@ -506,7 +519,7 @@ async function ocrNumberedScore(
           canvas.width = Math.ceil(viewport.width);
           canvas.height = Math.ceil(viewport.height);
           const context = canvas.getContext("2d");
-          if (!context) throw new Error("此浏览器无法读取 PDF 图片。");
+          if (!context) throw new Error(t("此浏览器无法读取 PDF 图片。"));
           await page.render({ canvas, canvasContext: context, viewport })
             .promise;
           const result = await worker.recognize(canvas);
@@ -538,7 +551,10 @@ async function ocrNumberedScore(
   return {
     ...score,
     ocrText: text,
-    source: `待校对 · 图片 / PDF 简谱 OCR（文字置信度约 ${Math.round(confidence / Math.max(1, pages))}%）；上下八度点、减时线和节奏可能遗漏，须编辑确认。五线谱请使用 Audiveris 或导入 MusicXML。`,
+    source: t(
+      "待校对 · 图片 / PDF 简谱 OCR（文字置信度约 {0}%）；上下八度点、减时线和节奏可能遗漏，须编辑确认。五线谱请使用 Audiveris 或导入 MusicXML。",
+      Math.round(confidence / Math.max(1, pages)),
+    ),
   };
 }
 
@@ -547,12 +563,12 @@ export async function importScore(
   onProgress: (message: string) => void = () => {},
   omrEndpoint?: string,
 ): Promise<PracticeScore> {
-  if (!file.size) throw new Error("文件为空，请重新选择。");
+  if (!file.size) throw new Error(t("文件为空，请重新选择。"));
   if (file.size > MAX_BYTES)
-    throw new Error("文件超过 20 MB，请压缩或分段导入。");
+    throw new Error(t("文件超过 20 MB，请压缩或分段导入。"));
   const title = cleanTitle(file.name);
   const extension = file.name.split(".").at(-1)?.toLowerCase();
-  onProgress("正在读取曲谱…");
+  onProgress(t("正在读取曲谱…"));
   if (extension === "json") return validateScore(JSON.parse(await file.text()));
   if (extension === "txt") return parseJianpu(await file.text(), title);
   if (extension === "xml" || extension === "musicxml")
@@ -571,8 +587,8 @@ export async function importScore(
     if (omrEndpoint) {
       const endpoint = new URL(omrEndpoint);
       if (!["http:", "https:"].includes(endpoint.protocol))
-        throw new Error("OMR 服务地址应使用 http 或 https。");
-      onProgress("正在通过 Audiveris 识别五线谱，复杂曲谱可能需要几分钟…");
+        throw new Error(t("OMR 服务地址应使用 http 或 https。"));
+      onProgress(t("正在通过 Audiveris 识别五线谱，复杂曲谱可能需要几分钟…"));
       const body = new FormData();
       body.append("file", file);
       const response = await fetch(endpoint, {
@@ -582,11 +598,17 @@ export async function importScore(
       });
       if (!response.ok) {
         const detail = (await response.text()).slice(0, 300);
-        throw new Error(`五线谱识别失败（${response.status}）：${detail}`);
+        throw new Error(
+          t(
+            "五线谱识别失败（{0}）：{1}",
+            response.status,
+            translateServiceError(detail),
+          ),
+        );
       }
       const bytes = await response.arrayBuffer();
       if (bytes.byteLength > MAX_XML_BYTES)
-        throw new Error("OMR 返回的曲谱过大。");
+        throw new Error(t("OMR 返回的曲谱过大。"));
       const isZip =
         new Uint8Array(bytes)[0] === 0x50 && new Uint8Array(bytes)[1] === 0x4b;
       const score = parseMusicXml(
@@ -595,19 +617,24 @@ export async function importScore(
       );
       return {
         ...score,
-        source: `${score.source}；Audiveris 自动识别结果，须对照原谱校对`,
+        source: t("{0}；Audiveris 自动识别结果，须对照原谱校对", score.source),
       };
     }
     try {
       return await ocrNumberedScore(file, onProgress);
     } catch (error) {
       throw new Error(
-        `${error instanceof Error ? error.message : "文字识别失败。"} 图片和 PDF 的五线谱需要配置本地 Audiveris 服务，或先转换为 MusicXML；简谱也可手动粘贴并校对。`,
+        t(
+          "{0} 图片和 PDF 的五线谱需要配置本地 Audiveris 服务，或先转换为 MusicXML；简谱也可手动粘贴并校对。",
+          error instanceof Error ? error.message : t("文字识别失败。"),
+        ),
       );
     }
   }
   throw new Error(
-    "暂不支持此文件。请选择 MusicXML、MXL、MIDI、JSON、简谱文本、图片或 PDF。",
+    t(
+      "暂不支持此文件。请选择 MusicXML、MXL、MIDI、JSON、简谱文本、图片或 PDF。",
+    ),
   );
 }
 

@@ -38,7 +38,7 @@
   </a>
 </p>
 
-<p align="center"><sub>片段示范界面，紫色为目标音；截图未开启麦克风。界面采用英文视觉标题与中文操作。</sub></p>
+<p align="center"><sub>片段示范界面，紫色为目标音；截图未开启麦克风。默认使用中文，点击顶栏 English 可切换并记住语言偏好。</sub></p>
 
 <p align="center">
   <a href="#features">功能亮点</a> · <a href="#start">开始练习</a> · <a href="#scores">导入与编谱</a> · <a href="#develop">本地运行</a> · <a href="#faq">常见问题</a> · <a href="#contribute">参与贡献</a>

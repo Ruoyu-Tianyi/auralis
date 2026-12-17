@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://auralis.tianyizhou.cn/">
+  <a href="https://auralis.tianyizhou.cn/?lang=en">
     <img src="public/icon.svg" width="88" height="88" alt="Auralis logo">
   </a>
 </p>
@@ -18,8 +18,8 @@
 </p>
 
 <p align="center">
-  <a href="https://auralis.tianyizhou.cn/"><strong>Start practicing ↗</strong></a> ·
-  <a href="docs/USER_GUIDE.md">User guide</a> ·
+  <a href="https://auralis.tianyizhou.cn/?lang=en"><strong>Start practicing ↗</strong></a> ·
+  <a href="docs/USER_GUIDE.en.md">User guide</a> ·
   <a href="CHANGELOG.md">Changelog</a> ·
   <a href="https://github.com/Ruoyu-Tianyi/singing-key-practice/issues/new/choose">Feedback</a>
 </p>
@@ -33,12 +33,12 @@ You can hear that a note is a little off, but is it sharp or flat? Auralis turns
 **Open the page and start practicing. No account required.** The layout adapts to phones, tablets, and computers. Microphone audio is analyzed on your device; it is neither recorded nor uploaded.
 
 <p align="center">
-  <a href="https://auralis.tianyizhou.cn/">
+  <a href="https://auralis.tianyizhou.cn/?lang=en">
     <img src="docs/preview-readme.jpg" width="960" alt="Auralis score practice: pitch chart, phrase selection, tempo, and repeat controls">
   </a>
 </p>
 
-<p align="center"><sub>A phrase demonstration, with target notes shown in purple; the microphone is off in this screenshot. The app uses Chinese controls with English display headings; the linked guides are in Chinese.</sub></p>
+<p align="center"><sub>A phrase demonstration, with target notes shown in purple; the microphone is off in this screenshot. Chinese is the default. Select English in the top bar to save your preference in this browser.</sub></p>
 
 <p align="center">
   <a href="#features">Features</a> · <a href="#start">Start practicing</a> · <a href="#scores">Import & compose</a> · <a href="#develop">Run locally</a> · <a href="#faq">FAQ</a> · <a href="#contribute">Contribute</a>
@@ -76,13 +76,13 @@ You can hear that a note is a little off, but is it sharp or flat? Auralis turns
 
 ## Start with a comfortable note
 
-1. **Listen.** Open the [practice studio](https://auralis.tianyizhou.cn/#match), choose a target note, and play it once.
+1. **Listen.** Open the [practice studio](https://auralis.tianyizhou.cn/?lang=en#match), choose a target note, and play it once.
 2. **Sing it back.** Enable the microphone, sing “ah” or “oo” at a natural volume, and watch how your trace compares with the target.
-3. **Practice a phrase.** Open score practice (曲谱练习), choose a built-in tune or import a melody, select a phrase, enable repeat, and slow it down.
+3. **Practice a phrase.** Open **Melody practice**, choose a built-in tune or import a melody, select a phrase, enable repeat, and slow it down.
 
-Headphones help keep speaker playback out of the microphone. If quiet notes disappear, open microphone settings (收音设置) and try the quiet-voice preset or automatic calibration. If input is present but the display feels slow, try fast response (快速响应). Save the settings when you are happy with the preview.
+Headphones help keep speaker playback out of the microphone. If quiet notes disappear, open **Mic settings** and try the quiet-voice preset or automatic calibration. If input is present but the display feels slow, try **Fast**. Save the settings when you are happy with the preview.
 
-[Microphone settings and calibration](docs/USER_GUIDE.md#收音设置怎么调) · [Understanding practice feedback](docs/USER_GUIDE.md#理解结果与练习记录)
+[Microphone settings and calibration](docs/USER_GUIDE.en.md#microphone-settings) · [Understanding practice feedback](docs/USER_GUIDE.en.md#results-and-history)
 
 <a id="scores"></a>
 
@@ -96,7 +96,7 @@ Headphones help keep speaker playback out of the microphone. If quiet notes disa
 | **Numbered-notation images / PDFs** | Browser OCR produces a text draft for review. Octave marks and durations may be misread; check the draft before importing. |
 | **Staff-notation images / PDFs** | Requires a separately running [Audiveris recognition service](server/README.md). The hosted studio does not provide this service. |
 
-In the manual composer (手动编谱), choose **numbered notation** (简谱) and paste this example:
+In **Compose**, choose **Numbered** and paste this example:
 
 ```text
 1=C 4/4
@@ -104,13 +104,13 @@ BPM: 80
 1 2_ 3_ 5- | 6 5 3 2 | 1---
 ```
 
-`0` is a rest, `1'` moves up an octave, `1,` moves down an octave, `1_` lasts half a beat, and `1-` lasts two beats. To specify pitches and durations directly, switch to **note names and beats** (音名与拍数):
+`0` is a rest, `1'` moves up an octave, `1,` moves down an octave, `1_` lasts half a beat, and `1-` lasts two beats. To specify pitches and durations directly, switch to **Notes and beats**:
 
 ```text
 C4:1 D4:0.5 E4:0.5 G4:2 R:1
 ```
 
-All durations use a quarter note as one beat. TXT files in the manual composer are limited to 200 KB; draft playback covers the first 64 notes. Save the score to hear the full demonstration. Digital scores are reduced to a single melody, repeats are not expanded, and one tempo is used throughout. See the [score import guide](docs/USER_GUIDE.md#导入歌曲) for complete format details and limits.
+All durations use a quarter note as one beat. TXT files in the manual composer are limited to 200 KB; draft playback covers the first 64 notes. Save the score to hear the full demonstration. Digital scores are reduced to a single melody, repeats are not expanded, and one tempo is used throughout. See the [score import guide](docs/USER_GUIDE.en.md#importing-scores) for complete format details and limits.
 
 <a id="develop"></a>
 
@@ -189,7 +189,7 @@ Auralis is designed for one singer following one melody. It does not separate vo
 
 Check microphone permission and input volume first, then adjust gain, the volume gate, and the detection range. Try fast response if the display lags; return to balanced or steady low-note response if low notes become unstable. Octave confirmation helps suppress brief C3-to-C4 misidentifications. Disabling it responds sooner but can allow more jumps.
 
-See the [troubleshooting guide](docs/USER_GUIDE.md#常见问题) for detailed steps. The in-app help panel lets you inspect and copy diagnostics when reporting a problem; they are never sent automatically.
+See the [troubleshooting guide](docs/USER_GUIDE.en.md#troubleshooting) for detailed steps. The in-app help panel lets you inspect and copy diagnostics when reporting a problem; they are never sent automatically.
 
 </details>
 

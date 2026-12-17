@@ -4229,3 +4229,51 @@ body[data-mode="match"] .workspace .pitch-chart { height: 205px; }
   .keyboard-card .play-reference { grid-area: 3 / 1; width: 100%; }
 }
 .keyboard-card .keyboard-wrap { padding-top: 0; }
+
+.language-switch {
+  flex: none;
+  color: var(--cyan);
+  font-size: 12px;
+  padding: 0 7px;
+  min-height: 36px;
+}
+.language-switch:hover {
+  text-decoration: underline;
+}
+html:lang(en) .nav-item small {
+  display: none;
+}
+@media (max-width: 420px) {
+  .topbar > span:first-child {
+    display: none;
+  }
+  .language-switch {
+    margin-right: auto;
+  }
+}
+.mode-short {
+  display: none;
+}
+@media (max-width: 650px) {
+  html:lang(en) .mode-title {
+    display: none;
+  }
+  html:lang(en) .mode-short {
+    display: inline;
+  }
+  html:lang(en) #fragment-summary {
+    order: 1;
+    flex-basis: 100%;
+  }
+  html:lang(en) .loop-toggle {
+    margin-left: auto;
+  }
+}
+@media (max-width: 370px) {
+  html:lang(en) .sidebar {
+    gap: 3px;
+  }
+  html:lang(en) .nav-item {
+    padding-inline: 4px;
+  }
+}
