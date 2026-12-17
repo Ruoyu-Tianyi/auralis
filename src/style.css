@@ -4167,3 +4167,65 @@ dialog > p,
     scroll-behavior: auto !important;
   }
 }
+/* Free singing uses a centered scale, with the same tolerance as the readout. */
+#cent-scale { margin: 10px 7% 20px; }
+.scale-track {
+  position: relative;
+  height: 18px;
+  background:
+    linear-gradient(90deg, transparent 49.9%, #75f2db 49.9% 50.1%, transparent 50.1%),
+    repeating-linear-gradient(90deg, #94acc580 0 1px, transparent 1px 5%),
+    linear-gradient(90deg, #ffffff05 25%, #52e2be26 25% 75%, #ffffff05 75%);
+  border-right: 1px solid #94acc580;
+  border-radius: 3px;
+}
+.scale-labels {
+  display: grid;
+  grid-template-columns: 1fr 0 1fr 0 1fr;
+  align-items: center;
+  margin-top: 7px;
+  color: #94aac2;
+  font: 11px monospace;
+}
+.scale-labels span:nth-child(even) { justify-self: center; }
+.scale-labels strong { text-align: center; color: #75f2db; }
+.scale-labels span:last-child { text-align: right; }
+#cent-pointer {
+  position: absolute;
+  top: -5px;
+  width: 4px;
+  height: 28px;
+  border-radius: 4px;
+  transform: translateX(-50%);
+  background: currentColor;
+  color: #ffbe86;
+  box-shadow: 0 0 12px currentColor;
+}
+#cent-pointer.accurate { color: #75f2db; }
+body[data-mode="tuner"] .right-column { display: none; }
+body[data-mode="tuner"] .main-column { grid-column: 1 / -1; }
+body[data-mode="tuner"] .workspace .pitch-chart { height: clamp(245px, 34vh, 460px); }
+.workspace > .keyboard-card {
+  grid-column: 1 / -1;
+  min-width: 0;
+  background: radial-gradient(ellipse at 50% 0%, #353053, transparent 75%), #151a2c;
+  border-color: #b59aff38;
+}
+.keyboard-card .target-dock { margin-top: 0; background: #090f202e; }
+.keyboard-card .keyboard-wrap { margin-top: 16px; }
+.keyboard-footer .text-button { color: #c5b7ff; }
+body[data-mode="match"] .workspace .pitch-chart { height: 205px; }
+@media (max-width: 760px) {
+  .keyboard-card .target-dock {
+    grid-template-columns: 1fr;
+    margin-inline: 14px;
+    gap: 10px;
+    padding: 12px;
+  }
+
+  .keyboard-card .dock-label { grid-area: 1 / 1; display: flex; justify-content: center; gap: 8px; }
+  .keyboard-card .target-frequency { margin: 0; }
+  .keyboard-card .target-selector { grid-area: 2 / 1; justify-content: center; }
+  .keyboard-card .play-reference { grid-area: 3 / 1; width: 100%; }
+}
+.keyboard-card .keyboard-wrap { padding-top: 0; }

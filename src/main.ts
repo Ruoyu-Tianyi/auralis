@@ -258,18 +258,19 @@ app.innerHTML = `
 <main>
   <header class="topbar"><span><span class="studio-label">STUDIO</span><span class="slash">/</span><span id="breadcrumb">实时音准仪</span></span><span class="privacy">${i("shield-check")}声音只属于你 · 仅在本机分析</span><button class="help-icon mobile-import" data-action="import" aria-label="导入曲谱">${i("upload")}</button><button class="help-icon" data-action="settings" aria-label="练习设置">${i("settings-2")}</button><button class="help-icon" data-action="help" aria-label="使用指南">${i("circle-help")}</button></header>
   <div class="page">
-    <div class="page-heading"><div><div class="eyebrow"><span></span> A SPACE FOR YOUR VOICE</div><h1 id="page-title">Find your <em>frequency.</em></h1><p id="page-subtitle">让声音被看见，让每一次练习都有方向。</p></div><div class="hero-actions"><span class="hero-caption">LISTEN. SING. FEEL.</span><button class="button secondary import-top" data-action="import">${i("upload")}导入你的曲谱${i("arrow-up-right")}</button></div><div class="hero-orbit" aria-hidden="true"><span></span><span></span><b>✧</b></div></div>
+    <div class="page-heading"><div><div class="eyebrow"><span></span> A SPACE FOR YOUR VOICE</div><h1 id="page-title">Find your <em>frequency.</em></h1><p id="page-subtitle">自由唱一个长音，指针显示你与最近标准音的距离。</p></div><div class="hero-actions"><span class="hero-caption">LISTEN. SING. FEEL.</span><button class="button secondary import-top" data-action="import">${i("upload")}导入你的曲谱${i("arrow-up-right")}</button></div><div class="hero-orbit" aria-hidden="true"><span></span><span></span><b>✧</b></div></div>
     <div class="workspace">
       <div class="main-column">
         <section class="card tuner-card" aria-label="实时音高监测">
           <div class="card-header"><h2>${i("audio-lines")}<span id="monitor-title">实时音准</span><small>PITCH OBSERVATORY</small></h2><div class="chart-tools"><span class="status" id="mic-status"><span></span>麦克风未开启</span><button class="chart-expand-button" id="chart-expand-button" data-action="expand-chart" aria-pressed="false">${i("maximize-2")}<span>放大曲线</span></button></div></div>
           <div class="pitch-readout"><div class="current-pitch"><span class="readout-label">YOUR NOTE</span><span id="live-note">—</span><span class="pitch-hz" id="live-hz">等待你的声音</span></div><div class="tuning-readout"><span class="readout-label">INTONATION</span><strong id="live-cents">— <small>音分</small></strong><span id="tuning-status">准备好，就唱出一个音</span></div></div>
+          <div id="cent-scale" aria-hidden="true"><div class="scale-track"><b id="cent-pointer" hidden></b></div><div class="scale-labels"><span>偏低 −50</span><span>−25</span><strong>0</strong><span>+25</span><span>+50 偏高</span></div></div>
           <div class="pitch-chart"><canvas id="pitch-canvas" role="img" aria-label="最近十秒的演唱音高曲线，纵轴为音名，横轴为时间，音域自动适应整段声音"></canvas><div class="chart-empty" id="chart-empty"><span class="empty-mic">${i("mic")}<b></b><b></b></span><strong>Your voice, in a new light.</strong><span>开启麦克风，让第一个音点亮这里。</span></div><div class="chart-legend"><span class="legend-live"></span>你的声音<span class="legend-target"></span><span id="chart-reference-label">标准音</span><span class="chart-range" id="chart-range">音域自适应</span><span class="chart-window">10 SEC WINDOW</span></div></div>
           <div class="target-dock" id="target-dock" aria-label="目标音与播放"><div class="dock-label">目标音<p class="target-frequency" id="target-frequency">261.63 <span>Hz</span></p></div></div>
           <div class="song-practice-dock" id="song-practice-dock" hidden><div class="song-transport"></div></div>
           <div class="tuner-bottom"><span id="microphone-help">${i("headphones")}建议佩戴耳机，识别更准确</span><button class="button secondary mic-settings" data-action="settings">${i("sliders-horizontal")}收音设置</button><button class="button primary" id="mic-button" data-action="mic" aria-describedby="microphone-help">${i("mic")}开启麦克风</button></div>
         </section>
-        <section class="card keyboard-card" id="keyboard-card"><div class="card-header"><h2>${i("piano")}听一个标准音</h2><div class="octave-switch"><button data-action="octave-down" aria-label="降低键盘八度">${i("minus")}</button><span id="octave-label">C3 – B4</span><button data-action="octave-up" aria-label="升高键盘八度">${i("plus")}</button></div></div><div class="keyboard-wrap"><div id="keyboard" class="keyboard" aria-label="标准音键盘"></div></div><div class="keyboard-footer"><span>点击琴键听音，再试着唱出来</span><span>电脑快捷键 <kbd>A</kbd> – <kbd>K</kbd></span></div></section>
+        <section class="card keyboard-card" id="keyboard-card"><div class="card-header"><h2>${i("piano")}选择目标音</h2><div class="octave-switch"><button data-action="octave-down" aria-label="降低键盘八度">${i("minus")}</button><span id="octave-label">C3 – B4</span><button data-action="octave-up" aria-label="升高键盘八度">${i("plus")}</button></div></div><div class="keyboard-wrap"><div id="keyboard" class="keyboard" aria-label="标准音键盘"></div></div><div class="keyboard-footer"><span><button class="text-button" data-action="shuffle-note">${i("repeat-2")}随机听一个音</button></span><span>电脑快捷键 <kbd>A</kbd> – <kbd>K</kbd></span></div></section>
         <section class="card songs-card" id="songs-card" hidden><div class="card-header"><h2>${i("book-open")}我的曲谱</h2><button class="text-button" data-action="editor">手动编谱 ${i("plus")}</button></div><div class="score-controls"><label>选择曲谱<select id="score-select"></select></label><label>速度 <span id="bpm-text">80 BPM</span><input id="bpm" type="range" min="30" max="220" value="80"></label></div><div class="score-meta"><strong id="score-title"></strong><span id="score-meta"></span><button class="text-button" data-action="export" aria-label="导出当前曲谱">${i("download")}导出</button></div><div id="score-notes" class="score-notes" aria-label="曲谱音符，点击可试听"></div><div class="range-controls"><label>起始音符<input id="range-start" type="number" min="1" value="1"></label><span>至</span><label>结束音符<input id="range-end" type="number" min="1" value="1"></label><label>移调<select id="transpose">${Array.from({ length: 25 }, (_, n) => `<option value="${n - 12}" ${n === 12 ? "selected" : ""}>${n === 12 ? "原调" : `${n > 12 ? "+" : ""}${n - 12} 半音`}</option>`).join("")}</select></label></div><div class="song-actions"><label class="check-label"><input id="metronome" type="checkbox" checked>节拍器</label><label class="check-label"><input id="guide" type="checkbox">跟唱提示音</label><button class="icon-button" data-action="loop" id="loop-button" aria-label="循环练习" aria-pressed="false">${i("repeat-2")}</button><button class="button secondary" data-action="listen" id="listen-button">${i("headphones")}听示范</button><button class="button primary" data-action="practice" id="practice-button">${i("play")}开始练习</button></div><p id="song-feedback" class="song-feedback" role="status">先听一遍旋律，再跟着节拍唱。练习前有 4 拍预备。</p><div id="practice-result" class="practice-result" hidden></div></section>
         <div class="bottom-tip">${i("sparkles")}<span id="bottom-tip">小提示：不用唱得很响亮。自然、稳定的声音，是最好的开始。</span></div>
       </div>
@@ -361,7 +362,13 @@ const previewContext = previewCanvas.getContext("2d")!;
 const chartHost = document.querySelector<HTMLElement>(".workspace")!;
 const tunerCard = document.querySelector<HTMLElement>(".tuner-card")!;
 const mainColumn = document.querySelector<HTMLElement>(".main-column")!;
-chartHost.prepend(tunerCard);
+const keyboardCard = $("keyboard-card");
+chartHost.prepend(keyboardCard, tunerCard);
+function positionTarget() {
+  if (view === "match" && !chartExpanded)
+    keyboardCard.querySelector(".card-header")!.after($("target-dock"));
+  else $("song-practice-dock").before($("target-dock"));
+}
 const inputCard = document.querySelector<HTMLElement>(".input-card")!;
 mainColumn.insertBefore(inputCard, document.querySelector(".bottom-tip"));
 // Keep one set of controls with the canvas, including in its enlarged dialog.
@@ -401,6 +408,7 @@ let chartExpanded = false;
 
 function setChartExpanded(expanded: boolean) {
   chartExpanded = expanded;
+  positionTarget();
   if (expanded) {
     chartDialog.append(tunerCard);
     chartDialog.showModal();
@@ -1132,12 +1140,12 @@ function setView(next: View) {
     tuner: [
       "实时音准仪",
       "Find your <em>frequency.</em>",
-      "让声音被看见，让每一次练习都有方向。",
+      "自由唱一个长音，指针显示你与最近标准音的距离。",
     ],
     match: [
       "标准音模唱",
       "Feel the <em>resonance.</em>",
-      "从一个标准音开始，建立耳朵与声音的默契。",
+      "点击琴键听音，再开麦模唱。曲线会始终对准你选的目标音。",
     ],
     songs: [
       "曲谱练习",
@@ -1154,9 +1162,13 @@ function setView(next: View) {
       : view === "match"
         ? "目标音模唱"
         : "实时音准";
-  $("keyboard-card").hidden = view === "songs";
+  positionTarget();
+  keyboardCard.hidden = view !== "match";
+  document.querySelector<HTMLElement>(".reference-card")!.hidden = view === "tuner";
+  document.querySelector<HTMLElement>(".practice-guide")!.hidden = view === "tuner";
+  $("cent-scale").hidden = view !== "tuner";
   $("songs-card").hidden = view !== "songs";
-  $("target-dock").hidden = view === "songs";
+  $("target-dock").hidden = view !== "match";
   $("song-practice-dock").hidden = view !== "songs";
   const heading = document.querySelector<HTMLElement>(".page-heading");
   if (
@@ -1836,12 +1848,19 @@ document.addEventListener("click", async (event) => {
     case "reference":
       await playKey(target);
       break;
+    case "shuffle-note": {
+      const first = (octave + 1) * 12;
+      const choices = Array.from({ length: 24 }, (_, n) => first + n)
+        .filter((note) => note !== target);
+      await playKey(choices[Math.floor(Math.random() * choices.length)]);
+      break;
+    }
     case "target-down":
-      target = Math.max(36, target - 1);
+      target = Math.max(24, target - 1);
       updateTarget();
       break;
     case "target-up":
-      target = Math.min(84, target + 1);
+      target = Math.min(95, target + 1);
       updateTarget();
       break;
     case "octave-down":
@@ -2383,6 +2402,7 @@ $("mic-range-preset").addEventListener("change", () => {
 });
 document.addEventListener("keydown", (event) => {
   if (
+    view !== "match" ||
     event.repeat ||
     event.ctrlKey ||
     event.metaKey ||
@@ -2630,6 +2650,14 @@ function draw(now: number) {
         ? "— <small>音分</small>"
         : `${cents > 0 ? "+" : ""}${Math.round(cents)} <small>音分</small>`,
     );
+    if (view === "tuner") {
+      const pointer = $("cent-pointer");
+      pointer.hidden = cents === null;
+      if (cents !== null) {
+        pointer.style.left = `${50 + Math.max(-50, Math.min(50, cents))}%`;
+        pointer.classList.toggle("accurate", Math.abs(cents) <= 25);
+      }
+    }
     const tune = $("tuning-status");
     setText(
       "tuning-status",

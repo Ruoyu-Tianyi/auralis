@@ -508,8 +508,8 @@ describe("practice room integration", () => {
       expect(current[0]).toBe(element(`[data-view="${mode}"]`));
       expect(current[0].classList.contains("active")).toBe(true);
       expect(element("#songs-card").hidden).toBe(mode !== "songs");
-      expect(element("#keyboard-card").hidden).toBe(mode === "songs");
-      expect(element("#target-dock").hidden).toBe(mode === "songs");
+      expect(element("#keyboard-card").hidden).toBe(mode !== "match");
+      expect(element("#target-dock").hidden).toBe(mode !== "match");
       expect(element("#song-practice-dock").hidden).toBe(mode !== "songs");
       expect(element(".brand").getAttribute("aria-label")).toBe("Auralis 首页");
     },
@@ -809,8 +809,25 @@ describe("practice room integration", () => {
     expect(document.activeElement).toBe(element("#chart-expand-button"));
   });
 
+  it("separates free tuning from random note practice", async () => {
+    await click('[data-view="tuner"]');
+    expect(element("#cent-scale").hidden).toBe(false);
+    await click('[data-view="match"]');
+    expect(element("#cent-scale").hidden).toBe(true);
+    const previous = text("#target-note");
+    await click('[data-action="shuffle-note"]');
+    expect(text("#target-note")).not.toBe(previous);
+    expect(audio.playNote).toHaveBeenCalledOnce();
+    await click("#chart-expand-button");
+    expect(element(".tuner-card").contains(element("#target-dock"))).toBe(true);
+    await click("#chart-expand-button");
+    expect(element("#keyboard-card").contains(element("#target-dock"))).toBe(true);
+  });
+
   it("keeps shared reference and song transport controls beside the chart", async () => {
+    await click('[data-view="match"]');
     const targetDock = element("#target-dock");
+    expect(element("#keyboard-card").contains(targetDock)).toBe(true);
     for (const selector of [
       ".target-selector",
       "#target-frequency",
