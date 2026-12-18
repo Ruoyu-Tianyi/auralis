@@ -1824,6 +1824,56 @@ describe("completed practice history and recovery", () => {
     expect(text("#input-state")).toBe("已连接");
   });
 
+  it("zooms around a note and keeps fixed bounds ordered", async () => {
+    const mode = element<HTMLSelectElement>("#chart-mode");
+    await click("#zoom-in");
+    expect(mode.value).toBe("focus");
+    await click("#zoom-in");
+    await click("#zoom-in");
+    expect(text("#focus-span")).toContain("50");
+    mode.value = "fixed";
+    mode.dispatchEvent(new Event("change"));
+    const low = element<HTMLSelectElement>("#chart-low");
+    low.value = "75";
+    low.dispatchEvent(new Event("change"));
+    expect(element<HTMLSelectElement>("#chart-high").value).toBe("76");
+    mode.value = "auto";
+    mode.dispatchEvent(new Event("change"));
+  });
+
+  it("scores loops with a configurable count-in and gap", async () => {
+    await saveMelody("预备拍", "1 2");
+    const set = (id: string, value: string) => {
+      const input = element<HTMLSelectElement>(id);
+      input.value = value;
+      input.dispatchEvent(new Event("change"));
+    };
+    try {
+      set("#loop-gap", "500");
+      await click("#loop-button");
+      await click("#practice-button");
+      for (const count of [4, 0, 2, 0]) {
+        expect(callbacks().countIn).toBe(count);
+        callbacks().onComplete();
+        await vi.advanceTimersByTimeAsync(100);
+        expect(element("#practice-result").hidden).toBe(false);
+        if (count === 0) {
+          set("#count-in", "2");
+          set("#count-policy", "each");
+        }
+        if (count === 2) set("#count-in", "0");
+        if (audio.scheduleNotes.mock.calls.length === 4) break;
+        await vi.advanceTimersByTimeAsync(500);
+      }
+      expect(audio.scheduleNotes).toHaveBeenCalledTimes(4);
+    } finally {
+      await click("#loop-button");
+      set("#count-in", "4");
+      set("#count-policy", "first");
+      set("#loop-gap", "1000");
+    }
+  });
+
   it("cancels the pending loop when the microphone is stopped between practices", async () => {
     await saveMelody("循环间隔停止收音回归", "1 2");
     try {

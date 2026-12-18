@@ -260,13 +260,13 @@ app.innerHTML = `
           <div class="card-header"><h2>${i("audio-lines")}<span id="monitor-title">${t("实时音准")}</span><small>PITCH OBSERVATORY</small></h2><div class="chart-tools"><span class="status" id="mic-status"><span></span>${t("麦克风未开启")}</span><button class="chart-expand-button" id="chart-expand-button" data-action="expand-chart" aria-pressed="false">${i("maximize-2")}<span>${t("放大曲线")}</span></button></div></div>
           <div class="pitch-readout"><div class="current-pitch"><span class="readout-label">YOUR NOTE</span><span id="live-note">—</span><span class="pitch-hz" id="live-hz">${t("等待你的声音")}</span></div><div class="tuning-readout"><span class="readout-label">INTONATION</span><strong id="live-cents">— <small>${t("音分")}</small></strong><span id="tuning-status">${t("准备好，就唱出一个音")}</span></div></div>
           <div id="cent-scale" aria-hidden="true"><div class="scale-track"><b id="cent-pointer" hidden></b></div><div class="scale-labels"><span>${t("偏低 −50")}</span><span>−25</span><strong>0</strong><span>+25</span><span>${t("+50 偏高")}</span></div></div>
-          <div class="pitch-chart"><canvas id="pitch-canvas" role="img" aria-label="${t("最近十秒的演唱音高曲线，纵轴为音名，横轴为时间，音域自动适应整段声音")}"></canvas><div class="chart-empty" id="chart-empty"><span class="empty-mic">${i("mic")}<b></b><b></b></span><strong>Your voice, in a new light.</strong><span>${t("开启麦克风，让第一个音点亮这里。")}</span></div><div class="chart-legend"><span class="legend-live"></span>${t("你的声音")}<span class="legend-target"></span><span id="chart-reference-label">${t("标准音")}</span><span class="chart-range" id="chart-range">${t("音域自适应")}</span><span class="chart-window">10 SEC WINDOW</span></div></div>
+          <div class="pitch-chart"><canvas id="pitch-canvas" role="img" aria-label="${t("最近十秒的演唱音高曲线，纵轴为音名，横轴为时间")}"></canvas><div class="chart-empty" id="chart-empty"><span class="empty-mic">${i("mic")}<b></b><b></b></span><strong>Your voice, in a new light.</strong><span>${t("开启麦克风，让第一个音点亮这里。")}</span></div><div class="chart-legend"><span class="legend-live"></span>${t("你的声音")}<span class="legend-target"></span><span id="chart-reference-label">${t("标准音")}</span><span class="chart-range" id="chart-range">${t("音域自适应")}</span><span class="chart-window">10 SEC WINDOW</span></div></div>
           <div class="target-dock" id="target-dock" aria-label="${t("目标音与播放")}"><div class="dock-label">${t("目标音")}<p class="target-frequency" id="target-frequency">261.63 <span>Hz</span></p></div></div>
           <div class="song-practice-dock" id="song-practice-dock" hidden><div class="song-transport"></div></div>
           <div class="tuner-bottom"><span id="microphone-help">${t("{0}建议佩戴耳机，识别更准确", i("headphones"))}</span><button class="button secondary mic-settings" data-action="settings">${t("{0}收音设置", i("sliders-horizontal"))}</button><button class="button primary" id="mic-button" data-action="mic" aria-describedby="microphone-help">${t("{0}开启麦克风", i("mic"))}</button></div>
         </section>
         <section class="card keyboard-card" id="keyboard-card"><div class="card-header"><h2>${t("{0}选择目标音", i("piano"))}</h2><div class="octave-switch"><button data-action="octave-down" aria-label="${t("降低键盘八度")}">${i("minus")}</button><span id="octave-label">C3 – B4</span><button data-action="octave-up" aria-label="${t("升高键盘八度")}">${i("plus")}</button></div></div><div class="keyboard-wrap"><div id="keyboard" class="keyboard" aria-label="${t("标准音键盘")}"></div></div><div class="keyboard-footer"><span><button class="text-button" data-action="shuffle-note">${t("{0}随机听一个音", i("repeat-2"))}</button></span><span>${t("电脑快捷键")} <kbd>A</kbd> – <kbd>K</kbd></span></div></section>
-        <section class="card songs-card" id="songs-card" hidden><div class="card-header"><h2>${t("{0}我的曲谱", i("book-open"))}</h2><button class="text-button" data-action="editor">${t("手动编谱 {0}", i("plus"))}</button></div><div class="score-controls"><label>${t("选择曲谱")}<select id="score-select"></select></label><label>${t("速度")} <span id="bpm-text">80 BPM</span><input id="bpm" type="range" min="30" max="220" value="80"></label></div><div class="score-meta"><strong id="score-title"></strong><span id="score-meta"></span><button class="text-button" data-action="export" aria-label="${t("导出当前曲谱")}">${t("{0}导出", i("download"))}</button></div><div id="score-notes" class="score-notes" aria-label="${t("曲谱音符，点击可试听")}"></div><div class="range-controls"><label>${t("起始音符")}<input id="range-start" type="number" min="1" value="1"></label><span>${t("至")}</span><label>${t("结束音符")}<input id="range-end" type="number" min="1" value="1"></label><label>${t("移调")}<select id="transpose">${Array.from({ length: 25 }, (_, n) => `<option value="${n - 12}" ${n === 12 ? "selected" : ""}>${n === 12 ? t("原调") : t("{0}{1} 半音", n > 12 ? "+" : "", n - 12)}</option>`).join("")}</select></label></div><div class="song-actions"><label class="check-label"><input id="metronome" type="checkbox" checked>${t("节拍器")}</label><label class="check-label"><input id="guide" type="checkbox">${t("跟唱提示音")}</label><button class="icon-button" data-action="loop" id="loop-button" aria-label="${t("循环练习")}" aria-pressed="false">${i("repeat-2")}</button><button class="button secondary" data-action="listen" id="listen-button">${t("{0}听示范", i("headphones"))}</button><button class="button primary" data-action="practice" id="practice-button">${t("{0}开始练习", i("play"))}</button></div><p id="song-feedback" class="song-feedback" role="status">${t("先听一遍旋律，再跟着节拍唱。练习前有 4 拍预备。")}</p><div id="practice-result" class="practice-result" hidden></div></section>
+        <section class="card songs-card" id="songs-card" hidden><div class="card-header"><h2>${t("{0}我的曲谱", i("book-open"))}</h2><button class="text-button" data-action="editor">${t("手动编谱 {0}", i("plus"))}</button></div><div class="score-controls"><label>${t("选择曲谱")}<select id="score-select"></select></label><label>${t("速度")} <span id="bpm-text">80 BPM</span><input id="bpm" type="range" min="30" max="220" value="80"></label></div><div class="score-meta"><strong id="score-title"></strong><span id="score-meta"></span><button class="text-button" data-action="export" aria-label="${t("导出当前曲谱")}">${t("{0}导出", i("download"))}</button></div><div id="score-notes" class="score-notes" aria-label="${t("曲谱音符，点击可试听")}"></div><div class="range-controls"><label>${t("起始音符")}<input id="range-start" type="number" min="1" value="1"></label><span>${t("至")}</span><label>${t("结束音符")}<input id="range-end" type="number" min="1" value="1"></label><label>${t("移调")}<select id="transpose">${Array.from({ length: 25 }, (_, n) => `<option value="${n - 12}" ${n === 12 ? "selected" : ""}>${n === 12 ? t("原调") : t("{0}{1} 半音", n > 12 ? "+" : "", n - 12)}</option>`).join("")}</select></label></div><div class="song-actions"><label class="check-label"><input id="metronome" type="checkbox" checked>${t("节拍器")}</label><label class="check-label"><input id="guide" type="checkbox">${t("跟唱提示音")}</label><button class="icon-button" data-action="loop" id="loop-button" aria-label="${t("循环练习")}" aria-pressed="false">${i("repeat-2")}</button><button class="button secondary" data-action="listen" id="listen-button">${t("{0}听示范", i("headphones"))}</button><button class="button primary" data-action="practice" id="practice-button">${t("{0}开始练习", i("play"))}</button></div><p id="song-feedback" class="song-feedback" role="status">${t("先听一遍旋律，再跟着节拍唱。")}</p><div id="practice-result" class="practice-result" hidden></div></section>
         <div class="bottom-tip">${i("sparkles")}<span id="bottom-tip">${t("小提示：不用唱得很响亮。自然、稳定的声音，是最好的开始。")}</span></div>
       </div>
       <aside class="right-column">
@@ -397,6 +397,98 @@ $("score-notes").insertAdjacentHTML(
   "afterend",
   `<button class="text-button return-practice" data-action="return-practice">${t("回到曲线 · 练习所选片段 ↑")}</button>`,
 );
+function preferenceSelect(id: string) {
+  const input = $<HTMLSelectElement>(id);
+  const key = "auralis-" + id;
+  try {
+    const saved = localStorage.getItem(key);
+    if (Array.from(input.options).some(option => option.value === saved))
+      input.value = saved!;
+  } catch { /* Storage is optional. */ }
+  input.addEventListener("change", () => {
+    try { localStorage.setItem(key, input.value); } catch { /* Session only. */ }
+  });
+  return input;
+}
+
+fragmentControls.insertAdjacentHTML("afterend", `
+  <div class="practice-options">
+    <label>${t("预备拍")} <select id="count-in">
+      <option value="0">${t("无预备")}</option><option>1</option><option>2</option><option selected>4</option>
+    </select></label>
+    <select id="count-policy" aria-label="${t("循环练习")} · ${t("预备拍")}">
+      <option value="first">${t("仅首次")}</option><option value="each">${t("每轮")}</option>
+    </select>
+    <label>${t("循环间隔")} <select id="loop-gap">
+      <option value="0">0 s</option><option value="500">0.5 s</option><option value="1000" selected>1 s</option><option value="2000">2 s</option>
+    </select></label>
+  </div>`);
+const beats = preferenceSelect("count-in");
+const policy = preferenceSelect("count-policy");
+const gap = preferenceSelect("loop-gap");
+function syncPolicy() { policy.disabled = beats.value === "0"; }
+beats.onchange = syncPolicy;
+syncPolicy();
+
+const noteOptions = Array.from({ length: 128 }, (_, n) =>
+  `<option value="${n}">${noteLabel(n)}</option>`).join("");
+tunerCard.querySelector(".pitch-chart")!.insertAdjacentHTML("beforebegin", `
+  <div class="practice-options">
+    <label>${t("图表音域")} <select id="chart-mode">
+      <option value="auto">${t("自动")}</option><option value="fixed">${t("固定")}</option><option value="focus">${t("聚焦")}</option>
+    </select></label>
+    <span id="fixed-notes" hidden>
+      <select id="chart-low" aria-label="${t("下限音")}">${noteOptions}</select> –
+      <select id="chart-high" aria-label="${t("上限音")}">${noteOptions}</select>
+    </span>
+    <button type="button" id="zoom-out" aria-label="${t("扩大音域")}">−</button>
+    <output id="focus-span" hidden></output>
+    <button type="button" id="zoom-in" aria-label="${t("缩小音域")}">+</button>
+  </div>`);
+const chartMode = $<HTMLSelectElement>("chart-mode");
+const lower = $<HTMLSelectElement>("chart-low");
+const upper = $<HTMLSelectElement>("chart-high");
+lower.value = "48";
+upper.value = "72";
+const spans = [0.5, 1, 2, 4, 6, 12, 24];
+let zoomIndex = 1;
+function syncChart() {
+  const fixed = chartMode.value === "fixed";
+  $("fixed-notes").hidden = !fixed;
+  $("focus-span").hidden = chartMode.value !== "focus";
+  $("focus-span").textContent = `±${spans[zoomIndex] * 100} ¢`;
+  $<HTMLButtonElement>("zoom-in").disabled = fixed
+    ? +upper.value - +lower.value <= 1 : chartMode.value === "focus" && zoomIndex === 0;
+  $<HTMLButtonElement>("zoom-out").disabled = fixed
+    ? +lower.value === 0 && +upper.value === 127 : chartMode.value === "focus" && zoomIndex === spans.length - 1;
+}
+lower.options[127].disabled = upper.options[0].disabled = true;
+lower.onchange = () => {
+  if (+lower.value >= +upper.value) upper.value = String(+lower.value + 1);
+  syncChart();
+};
+upper.onchange = () => {
+  if (+upper.value <= +lower.value) lower.value = String(+upper.value - 1);
+  syncChart();
+};
+chartMode.onchange = syncChart;
+function zoomChart(direction: number) {
+  if (chartMode.value === "fixed") {
+    const width = +upper.value - +lower.value;
+    const next = Math.min(127, direction > 0 ? width * 2 : Math.floor(width / 2));
+    const start = Math.max(0, Math.min(127 - next, +lower.value + Math.floor((width - next) / 2)));
+    lower.value = String(start);
+    upper.value = String(start + next);
+  } else {
+    zoomIndex = chartMode.value === "auto" ? (direction > 0 ? 5 : 2) : zoomIndex + direction;
+    chartMode.value = "focus";
+  }
+  syncChart();
+}
+$("zoom-in").onclick = () => zoomChart(-1);
+$("zoom-out").onclick = () => zoomChart(1);
+syncChart();
+
 const chartDialog = document.createElement("dialog");
 chartDialog.id = "chart-focus-dialog";
 chartDialog.className = "chart-focus-dialog";
@@ -1257,6 +1349,7 @@ function stopMic() {
   micError = "";
   resetPreviewFrames();
   pitchViewport.reset();
+  lastFocusNote = undefined;
   updateMic();
 }
 function updateMic() {
@@ -1656,7 +1749,7 @@ function updateSongButtons() {
   $("reference-button").setAttribute("aria-disabled", String(playing));
   refreshIcons();
 }
-async function startSong(practice: boolean) {
+async function startSong(practice: boolean, repeat = false) {
   if (playing) {
     stopSong();
     return;
@@ -1734,13 +1827,14 @@ async function startSong(practice: boolean) {
     return t;
   });
   $("practice-result").hidden = true;
+  const countIn = practice && (!repeat || policy.value === "each") ? Number(beats.value) : 0;
   $("song-feedback").textContent = practice
-    ? t("预备 4 拍，准备开始…")
+    ? countIn ? t("预备 {0} 拍，准备开始…", countIn) : t("开始跟唱。")
     : t("聆听旋律，留意音符的高低与长短。");
   updateSongButtons();
   try {
     await engine.scheduleNotes(notes, bpm, instrument, {
-      countIn: practice ? 4 : 0,
+      countIn,
       timeSignature: score.timeSignature,
       metronome: $<HTMLInputElement>("metronome").checked,
       volume: practice && !guide ? 0 : volume(),
@@ -1849,8 +1943,8 @@ function finishSong(practice: boolean, notes: ScoreNote[]) {
         view === "songs" &&
         !document.hidden
       )
-        void startSong(practice);
-    }, 1000);
+        void startSong(practice, true);
+    }, Number(gap.value));
   }
 }
 async function playKey(midi: number) {
@@ -2557,6 +2651,7 @@ editDialog.setAttribute("aria-labelledby", "score-edit-dialog-title");
 editDialog.innerHTML = `<div class="dialog-head"><h2 id="score-edit-dialog-title">${t("逐音校对曲谱")}</h2><button class="icon-button" data-close aria-label="${t("关闭")}">${i("x")}</button></div><label class="field">${t("曲谱名称")}<input id="edit-title" maxlength="120"></label><p>${t("对照原谱修改音高和拍数。四分音符为 1 拍，八分音符为 0.5 拍；休止输入「休止」。")}</p><div class="edit-row edit-row-heading"><span>${t("序号")}</span><span>${t("音高（如 C4、F#4）")}</span><span>${t("拍数")}</span></div><div id="edit-rows"></div><div class="edit-pagination"><button class="button secondary" data-action="edit-prev">${t("上一页")}</button><span id="edit-page-label"></span><button class="button secondary" data-action="edit-next">${t("下一页")}</button></div><button class="button primary" data-action="save-score-edit">${t("{0}保存校对后的曲谱", i("check"))}</button>`;
 document.body.append(editDialog);
 let lastUI = 0;
+let lastFocusNote: number | undefined;
 function draw(now: number) {
   if (settingsDialog.open) {
     advanceCalibration(now);
@@ -2585,12 +2680,22 @@ function draw(now: number) {
     if (playing && activeIndex >= 0)
       center = practiceNotes[activeIndex]?.midi ?? target;
   }
+  if (chartMode.value === "focus" && view !== "match") {
+    // Keep the trace steady through silence and rests.
+    const pitch = view === "tuner" ? frame?.midi : practiceNotes[activeIndex]?.midi;
+    if (pitch != null) lastFocusNote = Math.round(pitch);
+    center = lastFocusNote ?? center;
+  }
   const desiredRange = selectPitchRange(samples, {
     now,
     target: view === "match" ? target : undefined,
     referencePitches: view === "songs" ? chartReferencePitches : undefined,
   });
-  const { low, high } = pitchViewport.update(desiredRange, now);
+  const autoRange = pitchViewport.update(desiredRange, now);
+  const radius = spans[zoomIndex];
+  const focus = chartMode.value === "focus";
+  const { low, high } = focus ? { low: center - radius, high: center + radius }
+    : chartMode.value === "fixed" ? { low: +lower.value, high: +upper.value } : autoRange;
   const top = 20,
     bottom = h - 34,
     left = 53,
@@ -2600,7 +2705,17 @@ function draw(now: number) {
   const labelStep = chooseNoteLabelStep({ low, high }, plotHeight);
   ctx.font = "11px 'Space Grotesk', system-ui";
   ctx.lineWidth = 1;
-  for (let m = low; m <= high; m++) {
+  if (focus && radius <= 2) {
+    for (const offset of [-radius, -radius / 2, radius / 2, radius]) {
+      const yy = y(center + offset);
+      ctx.fillStyle = "#9cacc4";
+      ctx.fillText(`${offset > 0 ? "+" : ""}${offset * 100}¢`, 5, yy + 4);
+      ctx.fillStyle = "rgba(159,184,209,.14)";
+      ctx.fillRect(left, yy, right - left, 1);
+    }
+  }
+  for (let m = Math.ceil(low); m <= high; m++) {
+    if (focus && radius <= 2 && m !== center) continue;
     const yy = y(m);
     ctx.strokeStyle =
       m % 12 === 0 ? "rgba(159,184,209,.16)" : "rgba(159,184,209,.065)";
@@ -2700,7 +2815,9 @@ function draw(now: number) {
     lastUI = now;
     setText(
       "chart-range",
-      t("自适应音域 {0} – {1}", noteLabel(low), noteLabel(high)),
+      focus ? `${noteLabel(center)} ±${radius * 100}¢` :
+        chartMode.value === "fixed" ? `${noteLabel(low)} – ${noteLabel(high)}` :
+        t("自适应音域 {0} – {1}", noteLabel(low), noteLabel(high)),
     );
     setText(
       "chart-reference-label",

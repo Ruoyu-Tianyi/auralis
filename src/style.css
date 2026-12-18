@@ -4277,3 +4277,30 @@ html:lang(en) .nav-item small {
     padding-inline: 4px;
   }
 }
+
+.practice-options {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+  gap: 6px 9px;
+  padding: 7px 4px;
+  color: #adbcd2;
+  font-size: 12px;
+}
+.practice-options select, .practice-options button {
+  width: auto;
+  height: 32px;
+  padding: 0 7px;
+  background: #142333;
+  color: #d3e3f4;
+  border: 1px solid #34465d;
+  border-radius: 7px;
+  font: inherit;
+  cursor: pointer;
+}
+.practice-options button { min-width: 32px; font-size: 18px; color: #78e1dc; }
+.practice-options :disabled { opacity: .45; cursor: default; }
+.practice-options :enabled:hover { border-color: #78e1dc; }
+.chart-focus-dialog > .tuner-card { overflow-y: auto; }

@@ -8,7 +8,7 @@ Auralis opens in Chinese by default. Select **English** in the top bar to rememb
 
 1. Open [Pitch monitor](https://auralis.tianyizhou.cn/?lang=en#tuner), put on headphones and select **Start mic**. Allow microphone access. Hold a comfortable “ah”. The curve follows your voice over the last ten seconds.
 2. In [Note matching](https://auralis.tianyizhou.cn/?lang=en#match), tap a piano key or choose **Play note**. Sing it back. The pointer now compares you with the selected note. Negative cents mean flat, positive cents mean sharp. Green means you are within 25 cents.
-3. Open [Melody practice](https://auralis.tianyizhou.cn/?lang=en#songs). Choose **Ode to Joy** and press **Listen**. Slow the tempo and press **Practice**. Start singing after the four-beat count-in. Turn on **Guide melody** if you want to hear the notes while singing.
+3. Open [Melody practice](https://auralis.tianyizhou.cn/?lang=en#songs). Choose **Ode to Joy** and press **Listen**. Slow the tempo and press **Practice**. By default, only the first pass has a four-beat count-in. Choose **Count-in → Off** or select 1, 2 or 4 beats. Choose **Every pass** to repeat it. **Loop gap** adds 0, 0.5, 1 (default) or 2 seconds between passes. Turn on **Guide melody** if you want to hear the notes while singing.
 
 On small screens the tabs read **Pitch**, **Match** and **Melody**. To repeat a passage, stop playback, choose **Select passage** and tap the first and last notes. Tap the same note twice to isolate it. Return to the chart and switch **Loop off** to **Loop on**. Select **Full score** to reset the range.
 
@@ -58,3 +58,7 @@ For **Notes and beats**, try `C4:1 D4:0.5 E4:0.5 R:1 G4:1`. Each beat is a quart
 - **Missing scores or history** — Use the same browser, profile and domain. Clearing site data removes local records. Back up before switching devices or clearing storage.
 
 Microphone audio is processed locally and is never recorded or uploaded. There is no account or cloud sync. If a problem persists, open **Help**, review the diagnostics and include relevant details and reproduction steps in a [GitHub issue](https://github.com/Ruoyu-Tianyi/auralis/issues/new). Diagnostics are never sent automatically.
+
+## Chart range
+
+Choose **Fixed** to set the lowest and highest notes. Use − / + to zoom out or in. **Focus** follows the target (the nearest note in Pitch monitor). Press + to zoom in to ±50 cents. **Auto** restores automatic scaling. Notes outside the chart still count for detection and scoring.
